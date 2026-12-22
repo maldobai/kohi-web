@@ -1,5 +1,5 @@
 <div class="ambient">
-  <div class="glass choices">
+  <div kohiGlass class="glass choices">
     <button (click)="dialogs.open('environment')" title="Environment and lighting">
       <svg [lucideIcon]="icons.photo"></svg>
       <span>{{ session.scene().name }}</span>
@@ -13,13 +13,34 @@
       <svg [lucideIcon]="icons.rain"></svg>
       <span>Rain</span>
     </button>
+    <button
+      [attr.aria-pressed]="session.config().snow"
+      title="Toggle snow"
+      (click)="session.updateSettings({ snow: !session.config().snow })"
+    >
+      <svg [lucideIcon]="icons.snow"></svg>
+      <span>Snow</span>
+    </button>
+    <button
+      [attr.aria-pressed]="session.config().fire"
+      title="Toggle fireplace sound"
+      (click)="session.updateSettings({ fire: !session.config().fire })"
+    >
+      <svg [lucideIcon]="icons.fire"></svg>
+      <span>Fire</span>
+    </button>
   </div>
-  <button class="glass music" title="Study music" (click)="dialogs.open('music')">
+  <button kohiGlass class="glass music" title="Study music" (click)="dialogs.open('music')">
     <svg [lucideIcon]="session.music() ? icons.playing : icons.music"></svg>
     <span>{{ session.music()?.genre || 'Music' }}</span>
     <svg [lucideIcon]="icons.down" size="14"></svg>
   </button>
-  <button class="glass goal" title="Today’s focus history" (click)="dialogs.open('history')">
+  <button
+    kohiGlass
+    class="glass goal"
+    title="Today’s focus history"
+    (click)="dialogs.open('history')"
+  >
     <span class="ring" [style.--goal]="session.today().goal + '%'"></span>
     <span class="today">Today</span>
     {{ focusedTime() }}

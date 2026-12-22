@@ -1,44 +1,72 @@
-<div class="list">
-  @for (track of session.catalog.tracks; track track.id) {
-    <button
-      class="item"
-      (click)="session.updateSettings({ music: track.id })"
-      [class.active-step]="track.id === session.config().music"
-    >
-      <svg [lucideIcon]="icons.disc" size="26"></svg>
-      <span class="stack grow">
-        <strong>{{ track.name }}</strong>
-        <small>{{ track.genre }}</small>
-      </span>
-      @if (track.id === session.config().music) {
-        <svg [lucideIcon]="icons.check"></svg>
-      }
-    </button>
-  }
-  <button
-    class="item"
-    (click)="session.updateSettings({ music: '' })"
-    [class.active-step]="!session.config().music"
-  >
-    <strong>Music off</strong>
-    @if (!session.config().music) {
-      <svg [lucideIcon]="icons.check"></svg>
-    }
+<div class="segmented" aria-label="Music library">
+  <button [class.selected]="!artists" [attr.aria-pressed]="!artists" (click)="artists = false">
+    Focus mixes
+  </button>
+  <button [class.selected]="artists" [attr.aria-pressed]="artists" (click)="artists = true">
+    Artist picks
   </button>
 </div>
-<label>
-  Volume
-  <input
-    type="range"
-    aria-label="Music volume"
-    min="0"
-    max="1"
-    step="0.01"
-    [ngModel]="session.config().volume"
-    (ngModelChange)="session.updateSettings({ volume: $event })"
-  />
-</label>
-<small>Built-in music plays during focus and pauses for breaks. Rain plays independently.</small>
+@if (artists) {
+  <kohi-artist-picks />
+} @else {
+  <div class="mixes">
+    @for (track of session.catalog.tracks; track track.id) {
+      @let active = track.id === session.config().music;
+      <button
+        class="track-choice"
+        [class.active-step]="active"
+        [attr.aria-pressed]="active"
+        (click)="chooseTrack(track.id)"
+      >
+        <span class="cover" [attr.data-track]="track.id">
+          <svg [lucideIcon]="active ? icons.playing : icons.disc" size="21"></svg>
+        </span>
+        <span class="stack">
+          <strong>{{ track.name }}</strong>
+          <small>{{ track.genre }}</small>
+        </span>
+      </button>
+    }
+  </div>
+  <div class="row transport">
+    <button class="soft" (click)="chooseTrack('')" [attr.aria-pressed]="!session.music()">
+      Music off
+    </button>
+    @if (session.music()) {
+      <button class="round" title="Previous track" (click)="session.changeTrack(-1)">
+        <svg [lucideIcon]="icons.previous"></svg>
+      </button>
+      <button class="round" title="Next track" (click)="session.changeTrack(1)">
+        <svg [lucideIcon]="icons.skip"></svg>
+      </button>
+      <button
+        class="soft"
+        [attr.aria-pressed]="session.config().autoAdvance"
+        title="Toggle continuous play"
+        (click)="session.updateSettings({ autoAdvance: !session.config().autoAdvance })"
+      >
+        <svg [lucideIcon]="icons.repeat" size="16"></svg>
+        {{ session.config().autoAdvance ? 'Play all' : 'Repeat one' }}
+      </button>
+    }
+  </div>
+  <label>
+    Volume
+    <input
+      type="range"
+      aria-label="Music volume"
+      min="0"
+      max="1"
+      step="0.01"
+      [ngModel]="session.config().volume"
+      (ngModelChange)="session.updateSettings({ volume: $event })"
+    />
+  </label>
+  <small>
+    Mixes play during focus and pause on breaks. Rain and fireplace sound have their own volume
+    controls in Environment.
+  </small>
+}
 <hr />
 <strong>YouTube video or playlist</strong>
 <input
@@ -48,10 +76,11 @@
   [(ngModel)]="videoInput"
 />
 @if (youtubeUrl(videoInput); as link) {
-  <div class="row">
+  <div class="row video-actions">
     <button class="soft" (click)="session.updateSettings({ youtube: link })">
       {{ session.config().youtube === link ? 'Saved' : 'Save link' }}
     </button>
+    <button class="soft" (click)="showVideo(link)">Show video</button>
     <a class="soft" [href]="link" target="_blank" rel="noopener noreferrer">
       Open YouTube
       <svg [lucideIcon]="icons.link" size="16"></svg>
@@ -63,6 +92,4 @@
 @if (session.config().youtube) {
   <button class="link" (click)="forgetVideo()">Forget saved link</button>
 }
-<small>
-  YouTube opens only when you choose it. Playback in that tab is independent of the timer.
-</small>
+<small>Saving keeps the player hidden. YouTube playback runs independently.</small>

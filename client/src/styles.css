@@ -1,5 +1,7 @@
 @import '@fontsource/dm-serif-display/400.css';
 
+@import '@liqui-design/glass/tokens.css';
+@import '@liqui-design/glass/styles.css';
 @import './styles/theme.css';
 @import './styles/controls.css';
 @import './styles/panels.css';

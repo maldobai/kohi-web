@@ -5,6 +5,7 @@ import { SessionStore } from '../../core/session-store';
 import { Dialogs } from '../../dialogs/dialogs';
 import { formatDuration, formatLocalTime, totalSeconds } from '../../domain/time';
 import { project } from '../../domain/timer';
+import { LiquidGlass } from '../../shared/liquid-glass';
 import { icons } from '../../shared/icons';
 import { StepTrack } from '../../shared/step-track';
 
@@ -12,7 +13,7 @@ import { StepTrack } from '../../shared/step-track';
   selector: 'kohi-schedule-bar',
   templateUrl: './schedule-bar.html',
   styleUrl: './schedule-bar.css',
-  imports: [LucideDynamicIcon, StepTrack],
+  imports: [LiquidGlass, LucideDynamicIcon, StepTrack],
 })
 export class ScheduleBar {
   protected readonly session = inject(SessionStore);

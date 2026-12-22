@@ -1,0 +1,19 @@
+@if (selection.current(); as item) {
+  <aside aria-label="YouTube player">
+    <div>
+      <strong>{{ item.title }}</strong>
+      <a [href]="item.url" target="_blank" rel="noopener noreferrer" title="Open in YouTube">
+        <svg [lucideIcon]="icons.link"></svg>
+      </a>
+      <button title="Close video" (click)="selection.close()">
+        <svg [lucideIcon]="icons.close"></svg>
+      </button>
+    </div>
+    <iframe
+      [src]="source()"
+      [title]="item.title"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="encrypted-media; picture-in-picture; fullscreen"
+    ></iframe>
+  </aside>
+}

@@ -17,7 +17,7 @@ before(async () => {
 after(async () => browser?.close());
 
 // Each scenario gets a fresh browser profile. Only the explicit second-tab test shares storage.
-export async function openWorkspace(t, { mobile = false } = {}) {
+export async function openWorkspace(t, { mobile = false, mockPlayer = false } = {}) {
   const viewport = mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 };
   const context = await browser.newContext({ viewport, timezoneId: 'America/Chicago' });
   const failures = [];
@@ -26,8 +26,15 @@ export async function openWorkspace(t, { mobile = false } = {}) {
     assert.deepEqual(failures, []);
   });
   context.setDefaultTimeout(10000);
+  const playerOrigin = 'https://www.youtube-nocookie.com';
+  if (mockPlayer) {
+    await context.route(playerOrigin + '/embed/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<p>Test video frame</p>' }),
+    );
+  }
   context.on('page', (page) => page.on('pageerror', (error) => failures.push(error.message)));
   context.on('request', (request) => {
+    if (mockPlayer && request.url().startsWith(playerOrigin + '/embed/')) return;
     if (new URL(request.url()).origin !== url.origin)
       failures.push('Unexpected external request: ' + request.url());
   });

@@ -118,3 +118,54 @@
     padding-inline: 7px;
   }
 }
+@media (max-width: 970px) {
+  .choices button:not(:first-child) span,
+  .target {
+    display: none;
+  }
+  .choices button:not(:first-child) {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 780px) {
+  .music span,
+  .music svg:last-child,
+  .today {
+    display: none;
+  }
+  .music {
+    width: 42px;
+    padding: 0;
+  }
+}
+@media (max-width: 520px) {
+  .choices {
+    flex: 1;
+    min-width: 0;
+    gap: 0;
+  }
+  .choices button:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+  .choices button:first-child span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .choices button:not(:first-child) {
+    width: 33px;
+    padding: 0;
+  }
+  .choices button:first-child svg:first-child {
+    display: none;
+  }
+  .goal {
+    padding-inline: 10px;
+    max-width: 83px;
+  }
+}
+@media (max-width: 365px) {
+  .goal {
+    display: none;
+  }
+}

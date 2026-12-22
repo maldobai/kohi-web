@@ -1,0 +1,105 @@
+.mixes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.track-choice {
+  display: flex;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #ffffff0d;
+}
+
+.cover {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--color, #cb825a), #221e31);
+  box-shadow: inset 0 1px #fff4;
+}
+[data-track='postcard'] {
+  --color: #85a79b;
+}
+[data-track='jazz'] {
+  --color: #4d70a3;
+}
+[data-track='afterhours'] {
+  --color: #914973;
+}
+[data-track='cedar'] {
+  --color: #ce9661;
+}
+[data-track='timber'] {
+  --color: #b43937;
+}
+[data-track='terminal'] {
+  --color: #8467c1;
+}
+[data-track='aurora'] {
+  --color: #69aaaf;
+}
+
+.stack {
+  gap: 1px;
+}
+
+.stack strong {
+  font-size: 14px;
+}
+
+.stack small {
+  font-size: 12px;
+}
+
+.transport,
+.video-actions {
+  gap: 5px;
+}
+
+.transport .soft,
+.video-actions .soft {
+  font-size: 13px;
+  padding: 0 12px;
+  height: 36px;
+}
+
+.video-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 460px) {
+  .track-choice {
+    padding: 8px;
+    gap: 6px;
+  }
+  .cover {
+    width: 24px;
+    border-radius: 7px;
+  }
+  .cover svg {
+    width: 16px;
+  }
+  .stack strong {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .transport .soft {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .transport .round {
+    width: 28px;
+  }
+}
+
+@media (max-width: 365px) {
+  .cover {
+    display: none;
+  }
+}

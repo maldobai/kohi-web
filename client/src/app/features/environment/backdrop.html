@@ -1,15 +1,28 @@
-<div class="backdrop" aria-hidden="true">
-  <img [src]="sceneUrl(session.scene().id, session.light())" alt="" fetchpriority="high" />
-  @if (session.config().rain) {
-    <div class="rain" [attr.data-scene]="session.scene().id">
-      @for (drop of raindrops; track $index) {
-        <i
-          [style.left.%]="drop.x"
-          [style.animation-delay.s]="drop.delay"
-          [style.animation-duration.s]="drop.speed"
-          [style.opacity]="drop.opacity"
-        ></i>
+<div class="backdrop" [class.exploring]="controls.exploring()" aria-hidden="true">
+  <div class="art" [style.--brightness]="session.config().brightness">
+    <div class="frame" [attr.data-room]="session.scene().id">
+      <img [src]="still()" alt="" fetchpriority="high" draggable="false" />
+      @if (controls.exploring()) {
+        <kohi-panorama />
+      }
+      @if (weather() !== 'clear') {
+        <div
+          class="weather"
+          [style.clip-path]="panorama()?.clip()"
+          [class.snow]="weather() === 'snow'"
+          [class.rain]="weather() === 'rain'"
+        >
+          @for (drop of particles; track $index) {
+            <i
+              [style.left.%]="drop.x"
+              [style.--y]="drop.y + '%'"
+              [style.--speed]="drop.speed"
+              [style.--depth]="drop.depth"
+              [style.animation-delay.s]="drop.delay"
+            ></i>
+          }
+        </div>
       }
     </div>
-  }
+  </div>
 </div>

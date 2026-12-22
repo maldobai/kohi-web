@@ -10,6 +10,7 @@
 }
 
 .center {
+  overflow: clip;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -51,6 +52,22 @@
   background: currentColor;
 }
 
+.countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.2vw, 36px);
+  width: 100%;
+}
+
+.adjust {
+  height: 46px;
+  width: 46px;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
 .digits {
   font-size: clamp(94px, min(15vw, 21vh), 210px);
   font-weight: 520;
@@ -59,12 +76,23 @@
   font-variant-numeric: tabular-nums;
   padding: 0 0.07em 0 0;
   margin: 10px 0 15px;
-  text-shadow: 0 4px 32px #150e1c29;
+  text-shadow:
+    0 4px 32px #150e1c48,
+    0 2px 8px #150e1c30;
   opacity: 1;
 }
 
 .digits.long {
   font-size: clamp(65px, min(12vw, 18vh), 170px);
+}
+
+@media (min-width: 921px) {
+  :host-context(.with-video) .digits {
+    font-size: min(11vw, 17vh);
+  }
+  :host-context(.with-video) .digits.long {
+    font-size: min(8vw, 14vh);
+  }
 }
 
 .task {
@@ -73,8 +101,8 @@
   border-radius: 24px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  background: #130f1b50;
-  backdrop-filter: blur(10px);
+  --glass-floor: #14101c33;
+
   min-height: 38px;
 }
 
@@ -86,7 +114,7 @@
 .controls .round {
   height: 54px;
   width: 54px;
-  background-color: #16111b78;
+  --glass-floor: #17142155;
 }
 
 .controls .round svg {
@@ -128,6 +156,17 @@
   }
   .digits.long {
     font-size: 19vw;
+  }
+  .countdown:has(.adjust) .digits {
+    font-size: min(22vw, 16vh);
+  }
+  .countdown:has(.adjust) .digits.long {
+    font-size: 13vw;
+  }
+  .adjust {
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
   }
   .center {
     padding: 32px 0 42px;
@@ -177,5 +216,114 @@
   }
   .digits {
     margin: 6px 0;
+  }
+}
+
+.timer-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  position: relative;
+  isolation: isolate;
+}
+
+.timer-group:before {
+  content: '';
+  position: absolute;
+  inset: -28% -19%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(10, 7, 19, 0.28), transparent);
+}
+
+.phase {
+  position: relative;
+}
+
+.move-grip {
+  display: flex;
+  position: absolute;
+  left: -40px;
+  top: 50%;
+  translate: 0 -50%;
+  cursor: grab;
+  touch-action: none;
+  padding: 7px;
+  color: #fffd;
+  border-radius: 12px;
+}
+
+.move-grip:active {
+  cursor: grabbing;
+}
+
+:host(.hide-timer) {
+  visibility: hidden;
+}
+
+:host(.small-timer) .timer-group {
+  flex-direction: row;
+  gap: 10px;
+  padding: 9px 10px 9px 4px;
+  border-radius: 40px;
+  background: #14121cc4;
+  border: 1px solid #fff4;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 24px #0c06141a;
+}
+
+:host(.small-timer) .phase {
+  font-size: 0;
+  gap: 0;
+  text-shadow: none;
+  letter-spacing: 0;
+  max-width: 32px;
+}
+
+:host(.small-timer) .phase i,
+:host(.small-timer) .phase span,
+:host(.small-timer) .task,
+:host(.small-timer) .adjust,
+:host(.small-timer) .controls .round:first-child {
+  display: none;
+}
+
+:host(.small-timer) .move-grip {
+  position: static;
+  translate: none;
+}
+
+:host(.small-timer) .countdown .digits {
+  font-size: 24px;
+  margin: 0;
+}
+
+:host(.small-timer) .controls {
+  margin: 0;
+  gap: 6px;
+}
+
+:host(.small-timer) .controls button {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  min-width: 0;
+  font-size: 0;
+  gap: 0;
+}
+
+:host(.small-timer) .controls svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 720px) {
+  .countdown:has(.adjust) .digits {
+    font-size: min(21vw, 16vh);
+  }
+  .phase span {
+    max-width: 46vw;
   }
 }
