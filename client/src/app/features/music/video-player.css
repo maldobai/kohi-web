@@ -1,0 +1,51 @@
+:host {
+  width: min(450px, 38vw);
+  flex-shrink: 0;
+}
+
+aside {
+  border-radius: 20px;
+  overflow: hidden;
+  background: #141219e0;
+  border: 1px solid #fff3;
+  box-shadow: var(--lq-shadow);
+  cursor: auto;
+}
+
+div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 16px;
+}
+
+strong {
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+a,
+button {
+  height: 34px;
+  width: 34px;
+  border-radius: 50%;
+}
+
+iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  min-height: 200px;
+  border: 0;
+  background: black;
+}
+
+@media (max-width: 920px) {
+  :host {
+    width: min(100%, 450px);
+    align-self: center;
+  }
+}

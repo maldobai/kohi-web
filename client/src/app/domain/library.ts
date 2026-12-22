@@ -13,6 +13,11 @@ export interface Settings {
   goal: number;
   rain: boolean;
   rainVolume: number;
+  snow: boolean;
+  fire: boolean;
+  fireVolume: number;
+  brightness: number;
+  autoAdvance: boolean;
   music: string;
   volume: number;
   chime: boolean;
@@ -32,7 +37,8 @@ export function defaults(catalog: Catalog): Library {
     custom: [],
     history: [],
     settings: {
-      scene: 'loft',
+      scene: new Date().getMonth() === 11 ? 'winter' : 'loft',
+      ...AMBIENCE_DEFAULTS,
       lighting: 'auto',
       theme: 'Pearl',
       goal: 120,
@@ -110,13 +116,34 @@ function validEntry(entry: HistoryItem): boolean {
   );
 }
 
+const AMBIENCE_DEFAULTS = {
+  snow: false,
+  fire: false,
+  fireVolume: 0.38,
+  brightness: 0.8,
+  autoAdvance: false,
+};
+
 function validSettings(settings: Settings, catalog: Catalog): boolean {
   if (!settings || !catalog.scenes.some((scene) => scene.id === settings.scene)) return false;
   if (!modes.includes(settings.lighting) || !themes.includes(settings.theme)) return false;
   if (!Number.isInteger(settings.goal) || settings.goal < 1 || settings.goal > MAX_GOAL_MINUTES)
     return false;
   if (typeof settings.rain !== 'boolean' || typeof settings.chime !== 'boolean') return false;
-  const levels = [settings.volume, settings.rainVolume];
+  if (
+    typeof settings.snow !== 'boolean' ||
+    typeof settings.fire !== 'boolean' ||
+    typeof settings.autoAdvance !== 'boolean'
+  )
+    return false;
+  if (settings.snow && settings.rain) return false;
+  const levels = [settings.volume, settings.rainVolume, settings.fireVolume];
+  if (
+    !Number.isFinite(settings.brightness) ||
+    settings.brightness < 0.35 ||
+    settings.brightness > 1.15
+  )
+    return false;
   if (!levels.every((level) => Number.isFinite(level) && level >= 0 && level <= 1)) return false;
 
   const sources = ['', 'youtube', ...catalog.tracks.map((track) => track.id)];
@@ -134,6 +161,8 @@ export function decode(raw: string, catalog: Catalog): Library {
     throw new Error('Invalid routines');
   if (!Array.isArray(data.history) || !data.history.every(validEntry))
     throw new Error('Invalid history');
+  // Additive upgrade for saved v1 timers. Keep the user's scene and rain preference.
+  data.settings = { ...AMBIENCE_DEFAULTS, ...data.settings };
   if (!validSettings(data.settings, catalog)) throw new Error('Invalid settings');
   return data;
 }

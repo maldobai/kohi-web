@@ -5,13 +5,15 @@ import { LucideDynamicIcon } from '@lucide/angular';
 import { SessionStore } from '../../core/session-store';
 import { Dialogs } from '../../dialogs/dialogs';
 import { formatCountdown } from '../../domain/time';
+import { LiquidGlass } from '../../shared/liquid-glass';
 import { icons } from '../../shared/icons';
+import { MoveTimer } from './move-timer';
 
 @Component({
   selector: 'kohi-focus-timer',
   templateUrl: './focus-timer.html',
   styleUrl: './focus-timer.css',
-  imports: [LucideDynamicIcon],
+  imports: [LiquidGlass, LucideDynamicIcon, MoveTimer],
 })
 export class FocusTimer {
   protected readonly session = inject(SessionStore);
@@ -19,6 +21,9 @@ export class FocusTimer {
   protected readonly icons = icons;
 
   protected readonly formatCountdown = formatCountdown;
+  protected readonly active = computed(
+    () => this.session.running() || this.session.clock().status === 'paused',
+  );
   protected readonly focusCount = computed(
     () => this.session.steps().filter((step) => step.kind === 'focus').length,
   );

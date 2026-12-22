@@ -1,7 +1,6 @@
 namespace Kohi.Web.Catalog;
 
-public sealed record Scene(string Id, string Name);
-public sealed record Track(string Id, string Name, string Genre, string File);
+public sealed record Scene(string Id, string Name, string Collection);
 public sealed record LightingPeriod(int StartHour, string Light);
 
 /// <summary>Shared public data for the static site and the ASP.NET Core API.</summary>
@@ -10,7 +9,8 @@ public sealed record StudyCatalog(
     Routine[] Routines,
     Scene[] Scenes,
     LightingPeriod[] Periods,
-    Track[] Tracks)
+    Track[] Tracks,
+    ListeningPick[] Picks)
 {
     public static StudyCatalog Create() => new(
         Version: 1,
@@ -39,9 +39,14 @@ public sealed record StudyCatalog(
         ],
         Scenes:
         [
-            new("loft", "High-rise"),
-            new("garden", "Riverside"),
-            new("jazz", "Jazz café")
+            new("winter", "Christmas cabin", "Indoors"),
+            new("loft", "Sky camper", "Indoors"),
+            new("garden", "Greenhouse", "Indoors"),
+            new("jazz", "Jazz café", "Indoors"),
+            new("lake", "Alpine lake", "Outdoors"),
+            new("valley", "Valley road", "Outdoors"),
+            new("stop", "Forest stop", "Outdoors"),
+            new("pond", "Mirror pond", "Outdoors")
         ],
         // The browser uses the last period that has started in local time.
         Periods:
@@ -51,9 +56,6 @@ public sealed record StudyCatalog(
             new(16, "evening"),
             new(20, "night")
         ],
-        Tracks:
-        [
-            new("lofi", "Window Seat", "Lo-fi", "WindowSeat.m4a"),
-            new("jazz", "Blue Porcelain", "Café jazz", "BluePorcelain.m4a")
-        ]);
+        Tracks: MusicLibrary.Instrumentals(),
+        Picks: MusicLibrary.YouTube());
 }

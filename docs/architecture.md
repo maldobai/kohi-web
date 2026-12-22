@@ -46,3 +46,10 @@ On startup, [loadCatalog](../client/src/app/core/catalog.ts) reads a relative UR
 - The countdown uses a deadline so a slow tab cannot stretch a focus block. If it wakes three seconds or more after the deadline, the engine records that step and waits for the next manual start.
 - An unreadable saved snapshot puts the app in temporary mode. This avoids replacing the existing data with empty defaults.
 - Storage events update other tabs. Concurrent edits use the last saved snapshot. This is local browser state, with no cross-device reconciliation.
+
+## Environments and playback
+
+- [ViewControls](../client/src/app/features/environment/view-controls.ts) keeps camera angles and zoom in the current tab. Turning the camera never writes a timer snapshot. [PanoramaRenderer](../client/src/app/features/environment/panorama-renderer.ts) maps viewing rays to a wraparound texture. The GPU draws on demand. The fallback pans a strip when WebGL 2 is unavailable.
+- [Window projection](../client/src/app/domain/window-projection.ts) maps the outdoor parts of an indoor illustration back to screen coordinates. This keeps rain and snow behind the glass as you turn or tilt. The ordinary view uses the original still image without downloading a panorama.
+- The [Liqui adapter](../client/src/app/shared/liquid-glass.ts) builds a rounded-edge map when a surface changes size and uses the official filter registry. Angular owns the components. Liqui's npm package declares React peers, so the optical code loads separately from the initial Angular bundle. CSS provides the frosted fallback.
+- [MusicLibrary](../Server/Catalog/MusicLibrary.cs) keeps local tracks separate from public listening links. [Playback](../client/src/app/core/playback.ts) manages the score, rain and fireplace as separate audio elements. [YouTube URL handling](../client/src/app/domain/youtube.ts) constructs privacy-enhanced embeds only from validated video and playlist IDs.

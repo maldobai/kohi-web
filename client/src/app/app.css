@@ -70,6 +70,23 @@ nav button {
   padding: 0;
 }
 
+.tools .look {
+  width: auto;
+  gap: 6px;
+  padding-inline: 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 920px) {
+  .tools .look {
+    padding-inline: 9px;
+  }
+  .look span {
+    display: none;
+  }
+}
+
 footer {
   width: min(100%, 1060px);
   display: grid;
@@ -80,7 +97,7 @@ footer {
 .compact nav,
 .compact footer,
 .compact .brand,
-.compact .tools button:not(:first-child) {
+.compact .tools button:not(.compact-toggle) {
   display: none;
 }
 
@@ -164,5 +181,96 @@ footer {
   }
   header {
     row-gap: 9px;
+  }
+}
+
+.workspace {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.with-video {
+  align-items: center;
+  gap: 24px;
+  max-width: 1440px;
+}
+
+.with-video kohi-focus-timer {
+  min-width: 0;
+  align-self: stretch;
+}
+
+@media (max-width: 920px) {
+  .with-video {
+    flex-direction: column;
+    gap: 12px;
+    padding-block: 14px;
+  }
+}
+
+main {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+main.dragging {
+  cursor: grabbing;
+}
+
+main.exploring {
+  touch-action: none;
+}
+
+main.exploring header,
+main.exploring footer {
+  display: none;
+}
+
+main.exploring .view-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  align-self: center;
+  padding: 5px;
+  cursor: default;
+}
+
+.view-controls .reset {
+  padding-inline: 12px;
+  font-size: 14px;
+}
+
+dialog,
+kohi-dialog-host {
+  cursor: auto;
+  touch-action: auto;
+  user-select: text;
+}
+
+@media (max-width: 820px) {
+  .tools button {
+    width: 34px;
+  }
+}
+
+@media (max-width: 720px) {
+  .tools button {
+    width: 38px;
+  }
+}
+
+@media (max-width: 360px) {
+  .tools button {
+    width: 32px;
+  }
+  .view-controls .reset {
+    padding-inline: 5px;
+    font-size: 12px;
   }
 }

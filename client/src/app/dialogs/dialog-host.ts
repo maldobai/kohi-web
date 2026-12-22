@@ -10,6 +10,7 @@ import { RoutineEditor } from '../features/routines/routine-editor';
 import { RoutineList } from '../features/routines/routine-list';
 import { ScheduleDetails } from '../features/schedule/schedule-details';
 import { SettingsPanel } from '../features/settings/settings-panel';
+import { LiquidGlass } from '../shared/liquid-glass';
 import { icons } from '../shared/icons';
 import { Dialogs } from './dialogs';
 
@@ -18,6 +19,7 @@ import { Dialogs } from './dialogs';
   templateUrl: './dialog-host.html',
   styleUrl: './dialog-host.css',
   imports: [
+    LiquidGlass,
     LucideDynamicIcon,
     TaskEditor,
     DurationEditor,

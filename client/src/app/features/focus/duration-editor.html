@@ -1,4 +1,23 @@
-<p>Change {{ session.step().name }} for this run. Enter minutes, mm:ss or hh:mm:ss.</p>
+<div class="row">
+  <strong>Time left</strong>
+  <strong class="remaining" role="timer">{{ formatCountdown(session.left()) }}</strong>
+</div>
+<div class="segmented" aria-label="Adjust remaining minutes">
+  @for (option of adjustments; track option.minutes) {
+    @let minutes = option.minutes;
+    <button
+      [disabled]="!session.canAdjust(minutes)"
+      (click)="adjust(minutes)"
+      [attr.aria-label]="option.label"
+    >
+      {{ minutes > 0 ? '+' : '' }}{{ minutes }}m
+    </button>
+  }
+</div>
+<small>Adjustments apply immediately to this step only.</small>
+<hr />
+<strong>Total step duration</strong>
+<p>Enter minutes, mm:ss or hh:mm:ss. Elapsed time stays the same.</p>
 <input
   data-focus
   aria-label="Duration"

@@ -1,14 +1,29 @@
-<div class="scenes">
-  @for (scene of session.catalog.scenes; track scene.id) {
-    <button
-      (click)="session.updateSettings({ scene: scene.id })"
-      [attr.aria-pressed]="scene.id === session.scene().id"
-    >
-      <img [src]="sceneUrl(scene.id, session.light())" alt="" />
-      {{ scene.name }}
-    </button>
-  }
+<div class="presets">
+  <button class="soft" (click)="christmas()">
+    <svg [lucideIcon]="icons.tree"></svg>
+    Christmas night
+  </button>
+  <button class="soft" (click)="lateNight()">
+    <svg [lucideIcon]="icons.night"></svg>
+    Night + lo-fi
+  </button>
 </div>
+@for (group of groups; track group.name) {
+  <section>
+    <h3>{{ group.name }}</h3>
+    <div class="scenes">
+      @for (scene of group.scenes; track scene.id) {
+        <button
+          (click)="session.updateSettings({ scene: scene.id })"
+          [attr.aria-pressed]="scene.id === session.scene().id"
+        >
+          <img [src]="sceneUrl(scene.id, session.light())" alt="" />
+          {{ scene.name }}
+        </button>
+      }
+    </div>
+  </section>
+}
 <div class="row">
   <strong>Lighting</strong>
   <small>
@@ -27,27 +42,65 @@
   }
 </div>
 <label>
-  <svg [lucideIcon]="icons.rain"></svg>
-  Rain
+  Brightness
   <input
     type="range"
-    aria-label="Rain volume"
-    [ngModel]="session.config().rainVolume"
-    (ngModelChange)="session.updateSettings({ rainVolume: $event })"
+    aria-label="Scene brightness"
+    min="0.35"
+    max="1.15"
+    step="0.01"
+    [ngModel]="session.config().brightness"
+    (ngModelChange)="session.updateSettings({ brightness: $event })"
+  />
+  <output>{{ (session.config().brightness * 100).toFixed(0) }}%</output>
+</label>
+<hr />
+<div class="segmented" aria-label="Weather">
+  <button
+    [class.selected]="!session.config().rain && !session.config().snow"
+    (click)="session.updateSettings({ rain: false, snow: false })"
+  >
+    Clear
+  </button>
+  <button [class.selected]="session.config().rain" (click)="session.updateSettings({ rain: true })">
+    <svg [lucideIcon]="icons.rain" size="16"></svg>
+    Rain
+  </button>
+  <button [class.selected]="session.config().snow" (click)="session.updateSettings({ snow: true })">
+    <svg [lucideIcon]="icons.snow" size="16"></svg>
+    Snow
+  </button>
+</div>
+@if (session.config().rain) {
+  <label>
+    Rain volume
+    <input
+      type="range"
+      aria-label="Rain volume"
+      [ngModel]="session.config().rainVolume"
+      (ngModelChange)="session.updateSettings({ rainVolume: $event })"
+      min="0"
+      max="1"
+      step="0.01"
+    />
+  </label>
+}
+<label>
+  <svg [lucideIcon]="icons.fire"></svg>
+  Fireplace
+  <input
+    type="range"
+    aria-label="Fireplace volume"
+    [ngModel]="session.config().fireVolume"
+    (ngModelChange)="session.updateSettings({ fireVolume: $event })"
     min="0"
     max="1"
     step="0.01"
   />
   <input
     type="checkbox"
-    [ngModel]="session.config().rain"
-    (ngModelChange)="session.updateSettings({ rain: $event })"
+    aria-label="Fireplace sound"
+    [ngModel]="session.config().fire"
+    (ngModelChange)="session.updateSettings({ fire: $event })"
   />
 </label>
-<button
-  class="solid"
-  (click)="session.updateSettings({ lighting: 'night', music: 'lofi' }); dialogs.close()"
->
-  <svg [lucideIcon]="icons.night"></svg>
-  Night + lo-fi
-</button>

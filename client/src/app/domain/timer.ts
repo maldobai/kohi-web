@@ -56,6 +56,11 @@ export function transition(clock: Clock, command: Command, now: number): Transit
       return jumpTo(clock, 0, now);
   }
 
+  if ('adjustMinutes' in command) {
+    const seconds = adjustedDuration(clock, command.adjustMinutes, now);
+    return { clock: seconds === null ? clock : resize(clock, seconds, now) };
+  }
+
   if ('seconds' in command) return { clock: resize(clock, command.seconds, now) };
   if ('jump' in command) return jumpTo(clock, command.jump, now);
   return { clock: initial(command.routine), entry: interrupted(clock, now) };
@@ -137,6 +142,13 @@ function advance(
   // After a long sleep, wait for the user instead of crediting unattended blocks.
   const onTime = now - ended < AUTO_START_GRACE_MS;
   return { clock: autoStart && onTime ? start(next, ended) : next, entry };
+}
+
+/** Shift the remaining time without rounding the elapsed fraction of a second. */
+export function adjustedDuration(clock: Clock, minutes: number, now: number): number | null {
+  if (!Number.isSafeInteger(minutes) || minutes === 0) return null;
+  const seconds = clock.routine.steps[clock.index].seconds + minutes * 60;
+  return canResize(clock, seconds, now) ? seconds : null;
 }
 
 export function canResize(clock: Clock, seconds: number, now: number): boolean {

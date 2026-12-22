@@ -1,4 +1,7 @@
 <main
+  kohiDragLook
+  class="dark"
+  [class.exploring]="view.exploring()"
   [attr.data-theme]="session.config().theme"
   [class.compact]="compact"
   [attr.data-light]="session.light()"
@@ -23,7 +26,7 @@
       </svg>
       Kōhī
     </div>
-    <nav class="glass" aria-label="Workspace">
+    <nav kohiGlass class="glass" aria-label="Workspace">
       <button class="selected" (click)="compact = false" aria-current="page">
         <svg [lucideIcon]="icons.timer"></svg>
         Focus
@@ -37,9 +40,18 @@
         History
       </button>
     </nav>
-    <div class="tools glass">
+    <div kohiGlass class="tools glass">
       <button
-        class="round"
+        class="look"
+        title="Look around in 360°"
+        aria-label="Look around in 360°"
+        (click)="view.toggle()"
+      >
+        <svg [lucideIcon]="icons.compass"></svg>
+        <span>360°</span>
+      </button>
+      <button
+        class="round compact-toggle"
         [title]="compact ? 'Show workspace' : 'Hide distractions'"
         (click)="compact = !compact"
       >
@@ -59,7 +71,50 @@
       </button>
     </div>
   </header>
-  <kohi-focus-timer />
+  @let showVideo = video.current() && !view.exploring() && !session.music();
+  <div class="workspace" [class.with-video]="showVideo">
+    <kohi-focus-timer
+      [class.hide-timer]="view.exploring() && !view.showTimer()"
+      [class.small-timer]="view.exploring()"
+    />
+    @if (showVideo) {
+      <kohi-video-player />
+    }
+  </div>
+  @if (view.exploring()) {
+    <div kohiGlass class="view-controls glass" aria-label="View controls">
+      <button
+        class="round"
+        title="Zoom out"
+        (click)="view.zoom(-0.2)"
+        [disabled]="view.view().zoom <= 1"
+      >
+        <svg [lucideIcon]="icons.minus"></svg>
+      </button>
+      <button title="Reset view" class="reset" (click)="view.reset()">
+        <svg [lucideIcon]="icons.restart"></svg>
+        Reset view
+      </button>
+      <button
+        class="round"
+        title="Zoom in"
+        (click)="view.zoom(0.2)"
+        [disabled]="view.view().zoom >= 2"
+      >
+        <svg [lucideIcon]="icons.plus"></svg>
+      </button>
+      <button
+        class="round"
+        [title]="view.showTimer() ? 'Hide timer' : 'Show timer'"
+        (click)="view.showTimer.set(!view.showTimer())"
+      >
+        <svg [lucideIcon]="view.showTimer() ? icons.hidden : icons.eye"></svg>
+      </button>
+      <button class="round" title="Exit look around" (click)="view.toggle()">
+        <svg [lucideIcon]="icons.close"></svg>
+      </button>
+    </div>
+  }
   <footer>
     <kohi-ambience-bar />
     <kohi-schedule-bar />

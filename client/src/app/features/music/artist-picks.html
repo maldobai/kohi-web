@@ -1,0 +1,44 @@
+<small>Use the play icon to show a player here. The arrow always opens YouTube in a new tab.</small>
+<div class="list">
+  @for (pick of picks; track pick.videoId) {
+    <div class="item">
+      @if (pick.offerPlayer) {
+        <button
+          class="grow"
+          (click)="watch(pick.title, pick.url)"
+          [title]="'Show ' + pick.title + ' here'"
+        >
+          <svg [lucideIcon]="icons.play" size="18"></svg>
+          <span class="stack grow">
+            <strong>{{ pick.title }}</strong>
+            <small>{{ pick.artist }}</small>
+          </span>
+        </button>
+        <a
+          class="round"
+          [href]="pick.url"
+          [title]="'Open ' + pick.title + ' on YouTube'"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg [lucideIcon]="icons.link"></svg>
+        </a>
+      } @else {
+        <a
+          class="grow"
+          [href]="pick.url"
+          [title]="'Open ' + pick.title + ' on YouTube'"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg [lucideIcon]="icons.disc" size="18"></svg>
+          <span class="stack grow">
+            <strong>{{ pick.title }}</strong>
+            <small>{{ pick.artist }}</small>
+          </span>
+          <svg [lucideIcon]="icons.link"></svg>
+        </a>
+      }
+    </div>
+  }
+</div>

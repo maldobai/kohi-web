@@ -4,13 +4,14 @@ import { LucideDynamicIcon } from '@lucide/angular';
 import { SessionStore } from '../../core/session-store';
 import { Dialogs } from '../../dialogs/dialogs';
 import { formatDuration } from '../../domain/time';
+import { LiquidGlass } from '../../shared/liquid-glass';
 import { icons } from '../../shared/icons';
 
 @Component({
   selector: 'kohi-ambience-bar',
   templateUrl: './ambience-bar.html',
   styleUrl: './ambience-bar.css',
-  imports: [LucideDynamicIcon],
+  imports: [LiquidGlass, LucideDynamicIcon],
 })
 export class AmbienceBar {
   protected readonly session = inject(SessionStore);

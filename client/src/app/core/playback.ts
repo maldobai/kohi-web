@@ -7,13 +7,19 @@ import type { Catalog, Clock } from '../domain/models';
 export class Playback implements OnDestroy {
   private readonly score = new Audio();
   private readonly rain = new Audio();
+  private readonly fireplace = new Audio();
   private context?: AudioContext;
   private current = '';
   readonly blocked = signal(false);
+  onTrackEnded?: () => void;
 
   constructor() {
-    this.score.loop = this.rain.loop = true;
-    this.score.preload = this.rain.preload = 'none';
+    this.score.preload = 'none';
+    this.score.onended = () => this.onTrackEnded?.();
+    for (const layer of [this.rain, this.fireplace]) {
+      layer.loop = true;
+      layer.preload = 'none';
+    }
   }
 
   unlock() {
@@ -49,7 +55,7 @@ export class Playback implements OnDestroy {
   sync(clock: Clock, settings: Settings, catalog: Catalog) {
     this.blocked.set(false);
     this.score.volume = settings.volume;
-    this.rain.volume = settings.rainVolume;
+    this.score.loop = !settings.autoAdvance;
     const playing = clock.status === 'running' && clock.routine.steps[clock.index].kind === 'focus';
     const track = catalog.tracks.find((t) => t.id === settings.music);
     if (this.current !== settings.music) {
@@ -59,18 +65,29 @@ export class Playback implements OnDestroy {
     }
     if (playing && track && settings.volume) this.play(this.score);
     else this.score.pause();
-    if (settings.rain && settings.rainVolume) {
-      if (!this.rain.src) this.rain.src = 'media/Rain.m4a';
-      this.play(this.rain);
-    } else this.rain.pause();
+
+    this.setLayer(this.rain, 'Rain.m4a', settings.rain, settings.rainVolume);
+    this.setLayer(this.fireplace, 'Fireplace.m4a', settings.fire, settings.fireVolume);
+  }
+
+  private setLayer(layer: HTMLAudioElement, file: string, enabled: boolean, volume: number) {
+    layer.volume = volume;
+    if (!enabled || !volume) {
+      layer.pause();
+      return;
+    }
+    if (!layer.src) layer.src = 'media/' + file;
+    this.play(layer);
   }
 
   pause() {
     this.score.pause();
     this.rain.pause();
+    this.fireplace.pause();
   }
 
   ngOnDestroy() {
+    this.score.onended = null;
     this.pause();
     void this.context?.close();
   }

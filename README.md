@@ -4,7 +4,15 @@
 
 Kōhī is a free focus timer for people who want to change their study plan as they go. Build a routine, skip a focus block or a break, and see the new finish time immediately. The history records how much time you actually worked.
 
-[![Kōhī showing a 25-minute focus block, the next break and a sunset over the city](docs/focus.png)](https://maldobai.github.io/kohi-web/)
+[![Kōhī with a running timer and snowfall outside the Christmas cabin](docs/focus.png)](https://maldobai.github.io/kohi-web/)
+
+## Make the room yours
+
+- **Adjust a session.** If 32 minutes remain, click **+5** to get 37 minutes. Your preset and the 18 minutes you already worked stay intact.
+- **Explore eight places.** Open the scene picker for the Christmas cabin, sky camper, greenhouse, jazz café, alpine lake, valley road, forest stop and mirror pond. Each has three lighting states. Drag the scenery to look around or the grip above the clock to move just the timer.
+- **Listen.** Eight original instrumental tracks follow the timer. Combine rain or snow with a crackling fireplace. **Artist picks** includes classic jazz, Dean Martin and a coding playlist on YouTube.
+
+[Valley road by day](docs/valley.webp) · [A look around the cabin](docs/panorama.webp) · [Controls and music](docs/usage.md)
 
 ## How it works
 
@@ -37,4 +45,4 @@ Open [localhost:5201](http://127.0.0.1:5201/). The build installs locked depende
 
 ## License and credits
 
-[MIT](LICENSE). The nine illustrations and cup icon were created for Kōhī with OpenAI image generation. The two instrumental pieces and ambient rain were synthesized for Kōhī without third-party samples. The project uses Inter and DM Serif Display under the SIL Open Font License, and Lucide icons. The build includes the font and dependency license notices.
+[MIT](LICENSE). The 24 still illustrations, 24 panoramas and cup icon were created for Kōhī with OpenAI image generation. The eight original instrumentals, fire and rain were synthesized without third-party samples. The artist recordings are available through YouTube and are not part of the repository. The interface uses [Liqui Design](https://liqui.design/) through an Angular adapter. The project uses Inter and DM Serif Display under the SIL Open Font License, and Lucide icons. The build includes the font and dependency license notices.

@@ -1,30 +1,69 @@
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.presets .soft {
+  padding: 0 8px;
+  font-size: 13px;
+}
+
 .scenes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+h3 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 0 0 8px;
 }
 
 .scenes button {
   flex-direction: column;
-  font-size: 13px;
-  letter-spacing: -0.02em;
+  gap: 6px;
+  justify-content: flex-start;
+  font-size: 12px;
+  line-height: 1.2;
 }
 
 .scenes img {
   display: block;
   width: 100%;
-  aspect-ratio: 1.45;
+  aspect-ratio: 1.44;
   object-fit: cover;
-  border-radius: 12px;
-  border: 2px solid transparent;
+  border-radius: 13px;
+  border: 1px solid #ffffff2a;
+  filter: brightness(0.84);
 }
 
 .scenes [aria-pressed='true'] img {
-  border-color: var(--line);
+  outline: 2px solid var(--line);
+  outline-offset: 2px;
 }
 
-@media (max-width: 720px) {
+output {
+  width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--lq-text);
+}
+
+@media (max-width: 480px) {
+  .scenes {
+    gap: 7px;
+  }
   .scenes button {
+    font-size: 11px;
+  }
+  .presets .soft {
+    gap: 5px;
     font-size: 12px;
+  }
+  .presets .soft svg {
+    width: 16px;
   }
 }
