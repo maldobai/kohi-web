@@ -25,9 +25,20 @@ dotnet run --project Server -- export "$PWD/client/generated/catalog.json"
 | `npm --prefix client run format:check` | TypeScript, Angular templates, styles and tests |
 | `dotnet format Server/Kohi.Web.csproj --no-restore --verify-no-changes` | C# formatting after the first build |
 | `bash build.sh --server` | Production Angular build, unit tests and the self-hosted app in `out/` |
-| `KOHI_CHROME=chrome bash scripts/check-browser.sh` | Packaged app in an isolated Chrome profile, using an available loopback port |
+| `KOHI_CHROME=chrome npm --prefix client run test:browser` | Browser scenarios against a running site in an isolated Chrome profile |
 
-Run the server build before the browser check. The script starts and stops its own server. Set `KOHI_PORT=5298` if port 5201 is in use. Without Google Chrome, run `npx playwright install chromium` from `client/`, then omit `KOHI_CHROME` when running the script from the repository root.
+### Browser tests
+
+Start the [local server](README.md#run-locally) in one terminal. In another terminal, run the following from the repository root.
+
+```sh
+cd client
+KOHI_CHROME=chrome npm run test:browser
+```
+
+The default URL is `http://127.0.0.1:5201/`. Set `KOHI_URL` to test a different build, including the trailing slash for a project subpath. Without Google Chrome, run `npx playwright install chromium` from `client/` and omit `KOHI_CHROME`.
+
+CI uses [check-browser.sh](scripts/check-browser.sh) after the server build to start and stop a dedicated server. If Chrome times out at launch in that wrapper on macOS, use the two-terminal workflow above.
 
 Run `npm --prefix client run format` to apply the repository’s Prettier rules. Screenshots are written to the ignored `client/test-results/` directory.
 
