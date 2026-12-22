@@ -9,6 +9,7 @@ export function formatCountdown(seconds: number): string {
   if (seconds >= 3600) fields.unshift(Math.floor(seconds / 3600));
   return fields.map((n) => n.toString().padStart(2, '0')).join(':');
 }
+
 export function formatDuration(seconds: number): string {
   return (
     [Math.floor(seconds / 3600) + 'h', (Math.floor(seconds / 60) % 60) + 'm', (seconds % 60) + 's']
@@ -16,6 +17,7 @@ export function formatDuration(seconds: number): string {
       .join(' ') || '0m'
   );
 }
+
 export function parseDuration(text: string): number | null {
   if (!/^\d{1,4}(:[0-5]\d){0,2}$/.test(text.trim())) return null;
   const fields = text.trim().split(':').map(Number);

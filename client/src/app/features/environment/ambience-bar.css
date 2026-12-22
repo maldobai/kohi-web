@@ -1,0 +1,120 @@
+.ambient,
+.choices {
+  display: flex;
+  align-items: center;
+}
+
+.choices {
+  padding: 5px;
+  gap: 3px;
+}
+
+.choices button,
+.music,
+.goal {
+  border-radius: 40px;
+  padding: 0 19px;
+  height: 40px;
+  white-space: nowrap;
+}
+
+.ambient {
+  gap: 10px;
+  font-weight: 550;
+}
+
+.choices,
+.music,
+.goal {
+  height: 46px;
+}
+
+.choices button {
+  height: 36px;
+  padding: 0 12px;
+}
+
+.choices button[aria-pressed='true'] {
+  background: #ffffff38;
+}
+
+.goal {
+  margin-left: auto;
+  gap: 7px;
+}
+
+.target {
+  color: #fffd;
+}
+
+.ring {
+  height: 19px;
+  width: 19px;
+  border-radius: 50%;
+  background: conic-gradient(var(--line) var(--goal), #fff5 0);
+  margin-right: 2px;
+  mask: radial-gradient(closest-side, transparent 73%, black 76%);
+}
+
+@media (max-width: 720px) {
+  .ambient {
+    gap: 6px;
+  }
+  .choices,
+  .music,
+  .goal {
+    height: 41px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .choices button {
+    padding: 0 8px;
+    gap: 5px;
+    height: 33px;
+  }
+  .choices button:nth-child(2) span,
+  .music svg:last-child,
+  .today,
+  .target {
+    display: none;
+  }
+  .music,
+  .goal {
+    padding: 0 11px;
+    gap: 5px;
+  }
+  .ring {
+    height: 15px;
+    width: 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .goal {
+    font-size: 12px;
+  }
+  .choices button:first-child svg:first-child,
+  .music span {
+    display: none;
+  }
+  .music {
+    width: 41px;
+    justify-content: center;
+  }
+  .ambient {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 365px) {
+  .choices button:first-child svg,
+  .goal .ring {
+    display: none;
+  }
+  .music {
+    width: 35px;
+  }
+  .goal {
+    padding-inline: 7px;
+  }
+}

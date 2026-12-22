@@ -1,0 +1,16 @@
+<p>{{ session.routine().name }} · {{ formatDuration(totalSeconds(session.steps())) }}</p>
+<div class="list">
+  @for (step of session.steps(); track $index; let i = $index) {
+    @let current = i === session.clock().index && !session.finished();
+    <button class="item" [class.active-step]="current" (click)="chooseStep(i)">
+      <svg [lucideIcon]="step.kind === 'focus' ? icons.timer : icons.cup"></svg>
+      <strong>{{ step.name }}</strong>
+      <small>{{ stepStatus(i) }}</small>
+      <span>{{ formatDuration(step.seconds) }}</span>
+    </button>
+  }
+</div>
+<div class="row">
+  <button class="soft" (click)="dialogs.edit(session.routine())">Edit routine</button>
+  <button class="soft" (click)="session.send('reset'); dialogs.close()">Reset routine</button>
+</div>

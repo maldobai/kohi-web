@@ -32,6 +32,7 @@ export function project(clock: Clock, now: number) {
     starts[index] = end;
     end += clock.routine.steps[index].seconds * 1000;
   }
+
   return { starts, end };
 }
 
@@ -79,6 +80,7 @@ function toggle(clock: Clock, now: number): Clock {
   if (clock.status === 'running') {
     return { ...clock, status: 'paused', leftMs: remaining(clock, now), deadline: null };
   }
+
   return start(clock.status === 'finished' ? readyAt(clock, 0) : clock, now);
 }
 
@@ -100,6 +102,7 @@ function interrupted(clock: Clock, now: number): HistoryItem | undefined {
   if (clock.status === 'running' || clock.status === 'paused') {
     return record(clock, 'stopped', now);
   }
+
   return undefined;
 }
 

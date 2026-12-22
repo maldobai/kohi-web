@@ -1,0 +1,17 @@
+<p>Change {{ session.step().name }} for this run. Enter minutes, mm:ss or hh:mm:ss.</p>
+<input
+  data-focus
+  aria-label="Duration"
+  maxlength="10"
+  [(ngModel)]="value"
+  (keydown.enter)="save()"
+/>
+<div class="segmented">
+  @for (m of [5, 15, 25, 45, 60]; track m) {
+    <button (click)="value = formatCountdown(m * 60)">{{ m }}m</button>
+  }
+</div>
+<button class="solid" (click)="save()">Set duration</button>
+@if (error) {
+  <p role="alert">{{ error }}</p>
+}

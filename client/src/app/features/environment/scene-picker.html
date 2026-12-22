@@ -1,0 +1,53 @@
+<div class="scenes">
+  @for (scene of session.catalog.scenes; track scene.id) {
+    <button
+      (click)="session.updateSettings({ scene: scene.id })"
+      [attr.aria-pressed]="scene.id === session.scene().id"
+    >
+      <img [src]="sceneUrl(scene.id, session.light())" alt="" />
+      {{ scene.name }}
+    </button>
+  }
+</div>
+<div class="row">
+  <strong>Lighting</strong>
+  <small>
+    {{ session.config().lighting === 'auto' ? 'Local time · ' + session.light() : 'Fixed' }}
+  </small>
+</div>
+<div class="segmented">
+  @for (mode of modes; track mode) {
+    <button
+      [class.selected]="session.config().lighting === mode"
+      [attr.aria-pressed]="session.config().lighting === mode"
+      (click)="session.updateSettings({ lighting: mode })"
+    >
+      {{ mode | titlecase }}
+    </button>
+  }
+</div>
+<label>
+  <svg [lucideIcon]="icons.rain"></svg>
+  Rain
+  <input
+    type="range"
+    aria-label="Rain volume"
+    [ngModel]="session.config().rainVolume"
+    (ngModelChange)="session.updateSettings({ rainVolume: $event })"
+    min="0"
+    max="1"
+    step="0.01"
+  />
+  <input
+    type="checkbox"
+    [ngModel]="session.config().rain"
+    (ngModelChange)="session.updateSettings({ rain: $event })"
+  />
+</label>
+<button
+  class="solid"
+  (click)="session.updateSettings({ lighting: 'night', music: 'lofi' }); dialogs.close()"
+>
+  <svg [lucideIcon]="icons.night"></svg>
+  Night + lo-fi
+</button>

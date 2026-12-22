@@ -3,6 +3,7 @@ export interface Step {
   name: string;
   seconds: number;
 }
+
 export interface Routine {
   id: string;
   name: string;
@@ -11,6 +12,7 @@ export interface Routine {
   autoBreak: boolean;
   repeat: boolean;
 }
+
 export interface Catalog {
   version: number;
   routines: Routine[];
@@ -29,6 +31,7 @@ export interface HistoryItem {
   active: number;
   outcome: Outcome;
 }
+
 /** Milliseconds are used for the clock. Step lengths and history entries use whole seconds. */
 export interface Clock {
   routine: Routine;
@@ -39,6 +42,7 @@ export interface Clock {
   deadline: number | null;
   outcomes: (Outcome | null)[];
 }
+
 export type Command =
   | 'toggle'
   | 'tick'

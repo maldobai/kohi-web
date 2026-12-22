@@ -1,0 +1,33 @@
+<div class="list">
+  @for (item of session.routines(); track item.id) {
+    <div class="item" [class.active-step]="item.id === session.routine().id">
+      <button class="stack grow" (click)="dialogs.select(item)">
+        <strong>{{ item.name }}</strong>
+        <small>
+          {{ item.steps.length }} {{ item.steps.length === 1 ? 'step' : 'steps' }} ·
+          {{ formatDuration(totalSeconds(item.steps)) }}
+        </small>
+        <kohi-step-track class="preview" [steps]="item.steps" />
+      </button>
+      @if (item.id === session.routine().id) {
+        <svg [lucideIcon]="icons.check"></svg>
+      }
+      <button
+        class="round"
+        [title]="(!session.isCustom(item.id) ? 'Customize ' : 'Edit ') + item.name"
+        (click)="dialogs.edit(item)"
+      >
+        <svg [lucideIcon]="icons.edit"></svg>
+      </button>
+      @if (session.isCustom(item.id)) {
+        <button class="round" [title]="'Delete ' + item.name" (click)="removeRoutine(item.id)">
+          <svg [lucideIcon]="icons.trash"></svg>
+        </button>
+      }
+    </div>
+  }
+</div>
+<button class="solid" (click)="dialogs.edit()">
+  <svg [lucideIcon]="icons.plus"></svg>
+  New routine
+</button>

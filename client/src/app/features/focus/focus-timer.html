@@ -1,0 +1,55 @@
+<section class="center" aria-label="Focus timer">
+  @if (session.storageIssue()) {
+    <div class="notice" role="alert">Storage unavailable. Changes are temporary.</div>
+  }
+  @if (session.needsAudio()) {
+    <button class="notice" (click)="session.enableAudio()">Enable audio in this tab</button>
+  }
+  <div class="phase" aria-live="polite">
+    <span>{{ label() }}</span>
+    @if (!session.finished() && session.step().kind === 'focus' && focusCount() > 1) {
+      <i></i>
+      {{ focusPosition() }} of {{ focusCount() }}
+    }
+  </div>
+  <button
+    class="digits"
+    [class.long]="session.left() >= 3600"
+    [disabled]="session.finished()"
+    title="Change step duration"
+    (click)="dialogs.open('duration')"
+  >
+    <time role="timer">{{ formatCountdown(session.left()) }}</time>
+  </button>
+  <button class="task" (click)="dialogs.open('task')" title="Edit task">
+    <svg [lucideIcon]="icons.edit" size="15"></svg>
+    <span>{{ session.clock().task || 'Add a task' }}</span>
+  </button>
+  <div class="controls">
+    <button class="round glass" title="Restart step" (click)="session.send('restart')">
+      <svg [lucideIcon]="icons.restart" size="24"></svg>
+    </button>
+    <button class="primary" (click)="session.send('toggle')" aria-keyshortcuts="Space">
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        @if (session.running()) {
+          <rect x="3" y="2" width="5" height="16" rx="1.5" />
+          <rect x="12" y="2" width="5" height="16" rx="1.5" />
+        } @else {
+          <path d="M4 3.8q0-2.2 2-1.2L17 9q1.6 1 0 2L6 17.4q-2 1-2-1.2Z" />
+        }
+      </svg>
+      {{ action() }}
+    </button>
+    <button
+      class="round glass"
+      [title]="'Skip ' + session.step().kind"
+      [disabled]="session.finished()"
+      (click)="session.send('skip')"
+    >
+      <svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
+        <path d="M3 4.5q0-1.8 1.6-1L15 10.2q1.3.8 0 1.6L4.6 18.5q-1.6.8-1.6-1Z" />
+        <rect x="16" y="3.5" width="3.5" height="15" rx="1" />
+      </svg>
+    </button>
+  </div>
+</section>

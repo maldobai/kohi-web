@@ -14,6 +14,7 @@ export function summarizeDay(history: HistoryItem[], midnight: number, goalMinut
     seconds += entry.active;
     if (entry.outcome === 'completed') completed++;
   }
+
   const goal = Math.min(100, (seconds / (goalMinutes * 60)) * 100);
   return { seconds, completed, goal };
 }

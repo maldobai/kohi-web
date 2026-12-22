@@ -1,5 +1,5 @@
 import type { Catalog, Clock, HistoryItem, Routine, Step } from './models';
-import { initial, MAX_STEP_SECONDS } from './timer.ts';
+import { MAX_STEP_SECONDS, initial } from './timer.ts';
 import { youtubeUrl } from './youtube.ts';
 
 export const themes = ['Pearl', 'Sky', 'Blush', 'Graphite'] as const;
@@ -18,12 +18,14 @@ export interface Settings {
   chime: boolean;
   youtube: string;
 }
+
 export interface Library {
   clock: Clock;
   custom: Routine[];
   history: HistoryItem[];
   settings: Settings;
 }
+
 export function defaults(catalog: Catalog): Library {
   return {
     clock: initial(catalog.routines[0]),

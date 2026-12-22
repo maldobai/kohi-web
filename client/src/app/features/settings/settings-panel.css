@@ -1,0 +1,36 @@
+.themes {
+  display: flex;
+  align-items: center;
+}
+
+input.number {
+  width: 86px;
+}
+
+.themes button {
+  flex-direction: column;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+.themes button {
+  flex: 1;
+  gap: 6px;
+}
+
+.themes span {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: var(--border);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .themes button {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,65 @@
+:host {
+  display: contents;
+}
+
+.panel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+
+.close {
+  background: #ffffff17;
+}
+
+dialog {
+  margin: auto;
+  padding: 0;
+  width: min(490px, 94vw);
+  max-height: 90dvh;
+  border-radius: 28px;
+  color: #fff;
+  background: #22202af5;
+  border: var(--border);
+  box-shadow: 0 30px 120px #0c081694;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+dialog::backdrop {
+  background: #100c1a69;
+  backdrop-filter: blur(9px);
+}
+
+.sheet {
+  padding: 26px;
+  display: grid;
+  gap: 17px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+h2 {
+  font:
+    normal 29px/1.15 'DM Serif Display',
+    Georgia,
+    serif;
+  letter-spacing: -0.6px;
+}
+
+.close {
+  height: 32px;
+  width: 32px;
+}
+
+@media (max-width: 720px) {
+  .sheet {
+    padding: 19px;
+    gap: 15px;
+  }
+}
+
+@media (max-width: 365px) {
+  .sheet {
+    padding: 14px;
+  }
+}

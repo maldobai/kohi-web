@@ -1,0 +1,30 @@
+.scenes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.scenes button {
+  flex-direction: column;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+.scenes img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid transparent;
+}
+
+.scenes [aria-pressed='true'] img {
+  border-color: var(--line);
+}
+
+@media (max-width: 720px) {
+  .scenes button {
+    font-size: 12px;
+  }
+}

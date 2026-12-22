@@ -1,0 +1,28 @@
+<div class="ambient">
+  <div class="glass choices">
+    <button (click)="dialogs.open('environment')" title="Environment and lighting">
+      <svg [lucideIcon]="icons.photo"></svg>
+      <span>{{ session.scene().name }}</span>
+      <svg [lucideIcon]="icons.down" size="14"></svg>
+    </button>
+    <button
+      [attr.aria-pressed]="session.config().rain"
+      title="Toggle rain"
+      (click)="session.updateSettings({ rain: !session.config().rain })"
+    >
+      <svg [lucideIcon]="icons.rain"></svg>
+      <span>Rain</span>
+    </button>
+  </div>
+  <button class="glass music" title="Study music" (click)="dialogs.open('music')">
+    <svg [lucideIcon]="session.music() ? icons.playing : icons.music"></svg>
+    <span>{{ session.music()?.genre || 'Music' }}</span>
+    <svg [lucideIcon]="icons.down" size="14"></svg>
+  </button>
+  <button class="glass goal" title="Today’s focus history" (click)="dialogs.open('history')">
+    <span class="ring" [style.--goal]="session.today().goal + '%'"></span>
+    <span class="today">Today</span>
+    {{ focusedTime() }}
+    <span class="target">/ {{ formatDuration(session.config().goal * 60) }}</span>
+  </button>
+</div>

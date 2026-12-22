@@ -1,0 +1,33 @@
+.edit-row {
+  display: grid;
+  align-items: center;
+  gap: 5px;
+  grid-template-columns: 22px minmax(0, 1fr) 82px repeat(3, 30px);
+}
+
+.edit-row .round {
+  width: 30px;
+  height: 30px;
+  background: #ffffff0c;
+}
+
+.edit-row input {
+  padding: 9px 6px;
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .edit-row input {
+    font-size: 16px;
+  }
+  .edit-row {
+    grid-template-columns: minmax(0, 1fr) 75px repeat(3, 26px);
+    gap: 4px;
+  }
+  .edit-row > svg {
+    display: none;
+  }
+  .edit-row .round {
+    width: 26px;
+  }
+}
