@@ -4,7 +4,7 @@ import { hourLight } from '../domain/environment';
 import { HISTORY_LIMIT, summarizeDay } from '../domain/history';
 import type { Library, Settings } from '../domain/library';
 import type { Command, Routine } from '../domain/models';
-import { remaining, transition } from '../domain/timer';
+import { adjustedDuration, remaining, transition } from '../domain/timer';
 import { BrowserLibrary } from './browser-library';
 import { CATALOG } from './catalog';
 import { Playback } from './playback';
@@ -49,10 +49,15 @@ export class SessionStore implements OnDestroy {
     this.catalog.tracks.find((track) => track.id === this.config().music),
   );
   readonly needsAudio = computed(
-    () => this.playback.blocked() || (this.mutedTab() && (this.config().rain || !!this.music())),
+    () =>
+      this.playback.blocked() ||
+      (this.mutedTab() && (this.config().rain || this.config().fire || !!this.music())),
   );
 
   constructor() {
+    this.playback.onTrackEnded = () => {
+      if (this.config().autoAdvance && this.music() && !this.mutedTab()) this.changeTrack(1);
+    };
     this.storage.onExternalChange((library) => {
       this.library.set(library);
       // A second tab should not start a second copy of the same track.
@@ -96,12 +101,40 @@ export class SessionStore implements OnDestroy {
     this.syncAudio();
   }
 
+  canAdjust(minutes: number): boolean {
+    return adjustedDuration(this.clock(), minutes, this.now()) !== null;
+  }
+
+  adjust(minutes: number) {
+    this.send({ adjustMinutes: minutes });
+  }
+
   updateSettings(patch: Partial<Settings>) {
-    this.save({ settings: { ...this.config(), ...patch } });
-    if (['rain', 'music', 'volume', 'rainVolume'].some((key) => key in patch)) {
+    const settings = { ...this.config(), ...patch };
+    if (patch.snow) settings.rain = false;
+    if (patch.rain) settings.snow = false;
+    this.save({ settings });
+    const audioKeys = [
+      'rain',
+      'snow',
+      'music',
+      'volume',
+      'rainVolume',
+      'fire',
+      'fireVolume',
+      'autoAdvance',
+    ];
+    if (audioKeys.some((key) => key in patch)) {
       this.mutedTab.set(false);
       this.syncAudio();
     }
+  }
+
+  changeTrack(direction: 1 | -1) {
+    const tracks = this.catalog.tracks;
+    const index = tracks.findIndex((track) => track.id === this.config().music);
+    const next = index < 0 ? 0 : (index + direction + tracks.length) % tracks.length;
+    this.updateSettings({ music: tracks[next].id });
   }
 
   setTask(task: string) {

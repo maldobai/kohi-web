@@ -7,6 +7,24 @@ import { buildRoutine, createDraft, newStep } from '../src/app/features/routines
 
 import { catalog } from './catalog.ts';
 
+test('a pre-winter snapshot restores without resetting the session, history or rain', () => {
+  const saved = defaults(catalog);
+  saved.settings.scene = 'garden';
+  saved.settings.rain = true;
+  saved.clock = transition(saved.clock, 'toggle', 100).clock;
+  const { entry, clock } = transition(saved.clock, 'skip', 25000);
+  saved.history = [entry!];
+  saved.clock = clock;
+  const oldSettings: Partial<typeof saved.settings> = { ...saved.settings };
+  delete oldSettings.snow;
+  delete oldSettings.fire;
+  delete oldSettings.fireVolume;
+  delete oldSettings.brightness;
+  delete oldSettings.autoAdvance;
+  const migrated = decode(JSON.stringify({ ...saved, settings: oldSettings }), catalog);
+  assert.deepEqual(migrated, saved);
+});
+
 test('restoring a running v1 session keeps the original deadline and selected music', () => {
   const saved = defaults(catalog);
   saved.clock = transition(saved.clock, 'toggle', 1000).clock;

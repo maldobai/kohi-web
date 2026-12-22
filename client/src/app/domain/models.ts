@@ -13,12 +13,22 @@ export interface Routine {
   repeat: boolean;
 }
 
+export interface ListeningPick {
+  artist: string;
+  title: string;
+  videoId: string;
+  offerPlayer: boolean;
+  playlistId: string | null;
+  index: number | null;
+}
+
 export interface Catalog {
   version: number;
   routines: Routine[];
-  scenes: { id: string; name: string }[];
+  scenes: { id: string; name: string; collection: 'Indoors' | 'Outdoors' }[];
   periods: { startHour: number; light: string }[];
   tracks: { id: string; name: string; genre: string; file: string }[];
+  picks: ListeningPick[];
 }
 
 export type Outcome = 'completed' | 'skipped' | 'stopped';
@@ -51,4 +61,5 @@ export type Command =
   | 'reset'
   | { jump: number }
   | { seconds: number }
+  | { adjustMinutes: number }
   | { routine: Routine };
