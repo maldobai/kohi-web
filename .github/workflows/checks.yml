@@ -1,0 +1,35 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build the catalog, run unit tests and publish to a local folder
+        run: bash build.sh --server
+      - name: Check formatting
+        run: |
+          dotnet format Server/Kohi.Web.csproj --no-restore --verify-no-changes
+          npm --prefix client run format:check
+      - name: Test the ASP.NET Core host in Chrome
+        env:
+          KOHI_CHROME: chrome
+        run: bash scripts/check-browser.sh

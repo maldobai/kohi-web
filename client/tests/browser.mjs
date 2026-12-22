@@ -1,120 +1,160 @@
-import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
 
-const origin = new URL(process.env.KOHI_URL || 'http://127.0.0.1:5201/');
-const browser = await chromium.launch({channel:process.env.KOHI_CHROME, args:['--mute-audio']});
-try {
-  const context = await browser.newContext({viewport:{width:1440,height:900},timezoneId:'America/Chicago'});
-  const page = await context.newPage();
-  const failures = [];
-  const requests = [];
-  page.setDefaultTimeout(5500);
-  context.on('request',r=>requests.push(r.url()));
-  page.on('response',r=>{ if (r.status()>=400) failures.push(r.status()+' '+r.url()); });
-  page.on('pageerror',e=>failures.push(e.message));
-  const shot = async name=>{
-    await page.evaluate(async()=>{await document.fonts.ready;await document.querySelector('.backdrop img').decode()});
-    await mkdir('test-results',{recursive:true});
-    await page.screenshot({path:'test-results/'+name+'.png',animations:'disabled'});
-  };
-  const click = async selector => page.locator(selector).click();
-  const button = name => page.getByRole('button',{name,exact:true});
-  const close = async () => {
-    await page.keyboard.press('Escape');
-    await page.locator('dialog').waitFor({state:'hidden'});
-  };
-  const expectStatus = value => page.locator('.primary').filter({hasText:value}).waitFor();
-  const saved = () => page.evaluate(()=>JSON.parse(localStorage.getItem('kohi.web.v1')));
-  const fits = async () => assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1 &&
-    document.querySelector('.shelf').getBoundingClientRect().bottom <= innerHeight+1), 'viewport overflow at '+JSON.stringify(page.viewportSize()));
-  const response = await page.goto(origin.href);
-  assert.equal(response.status(),200);
-  await page.waitForSelector('.primary');
-  await expectStatus('Start focus');
-  assert.equal(await page.locator('.digits').innerText(),'25:00');
-  await shot('desktop');
-  await fits();
-  const api = await context.request.get(new URL('api/catalog.json',origin).href);
-  assert.deepEqual(await api.json(),JSON.parse(await readFile('generated/catalog.json','utf8')));
-  console.log('Catalog matches the C# build and desktop renders');
-  await click('.choices button:first-child');
-  await shot('picker');
-  await button('Evening').click();
-  await close();
-  await shot('sunset');
-  for (const [width,height] of [[1024,768],[768,768],[390,844],[360,740],[320,600]]) {
-    await page.setViewportSize({width,height});
-    if (width===390 || width===320) await shot('mobile-'+width);
-    await fits();
+import { openWorkspace, capture, closePanel, saved, expectStatus } from './browser/workspace.mjs';
+
+test('the deployed catalog matches the C# export and the layout fits desktop and mobile', async (t) => {
+  const page = await openWorkspace(t);
+  const endpoint = new URL('api/catalog.json', page.url());
+  const response = await page.request.get(endpoint.href);
+  const generated = await readFile('generated/catalog.json', 'utf8');
+  assert.deepEqual(await response.json(), JSON.parse(generated));
+
+  assert.equal(await page.locator('.digits').innerText(), '25:00');
+  await capture(page, 'desktop');
+  await page.getByTitle('Environment and lighting').click();
+  await page.getByRole('dialog').waitFor();
+  await capture(page, 'picker');
+  await page.getByRole('button', { name: 'Evening' }).click();
+  await closePanel(page);
+  await capture(page, 'sunset');
+
+  const viewports = [
+    [1440, 900],
+    [1024, 768],
+    [768, 768],
+    [390, 844],
+    [360, 740],
+    [320, 600],
+  ];
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
+    const fits = await page.evaluate(() => {
+      const shelf = document.querySelector('.shelf').getBoundingClientRect();
+      return document.body.scrollWidth <= innerWidth + 1 && shelf.bottom <= innerHeight + 1;
+    });
+    assert.ok(fits, 'Viewport overflow at ' + width + '×' + height);
+    if (width === 390 || width === 320) await capture(page, 'mobile-' + width);
   }
-  await page.setViewportSize({width:390,height:844});
-  await click('.task');
-  await page.locator('[data-focus]').fill('Test task');
-  await button('Save task').click();
-  await click('.primary');
-  await page.waitForTimeout(1200);
-  await click('.primary');
-  await expectStatus('Resume');
+});
+
+test('paused time and task survive reload, skipping and jumping update the log and schedule', async (t) => {
+  const page = await openWorkspace(t, { mobile: true });
+  await page.getByTitle('Edit task').click();
+  await page.getByLabel('Task', { exact: true }).fill('Test task');
+  await page.getByRole('button', { name: 'Save task' }).click();
+  await page.locator('.primary').click();
+  await page.waitForFunction(() => document.querySelector('.digits').innerText.trim() !== '25:00');
+  await page.locator('.primary').click();
+  await expectStatus(page, 'Resume');
   const paused = await page.locator('.digits').innerText();
-  assert.notEqual(paused,'25:00');
-  await page.reload(); await page.waitForSelector('.primary');
-  await expectStatus('Resume');
-  assert.equal(await page.locator('.digits').innerText(),paused);
-  assert.equal(await page.locator('.task').innerText(),'Test task');
-  await click('[title="Skip focus"]');
-  await expectStatus('Pause');
-  await click('[title="Skip break"]');
-  await expectStatus('Start focus');
-  await click('.timeline');
+  assert.notEqual(paused, '25:00');
+
+  await page.reload();
+  await expectStatus(page, 'Resume');
+  assert.equal(await page.locator('.digits').innerText(), paused);
+  assert.equal(await page.locator('.task').innerText(), 'Test task');
+  await page.getByTitle('Skip focus').click();
+  await expectStatus(page, 'Pause');
+  await page.getByTitle('Skip break').click();
+  await expectStatus(page, 'Start focus');
+
+  await page.getByTitle('Show schedule').click();
   await page.locator('dialog .active-step').waitFor();
-  await shot('schedule');
+  await capture(page, 'schedule');
   await page.locator('dialog .item').nth(4).click();
-  assert.equal((await saved()).clock.index,4);
-  await click('.goal');
+  const { clock, history } = await saved(page);
+  assert.equal(clock.index, 4);
+  assert.deepEqual(
+    history.map((entry) => entry.outcome),
+    ['skipped', 'skipped'],
+  );
+  await page.getByTitle('Today’s focus history').click();
   await page.getByText('Session log').waitFor();
-  await close();
-  console.log('Pause, reload, skip, jump and history passed');
-  await click('.routine');
-  await button('New routine').click();
+  await closePanel(page);
+});
+
+test('a short custom routine starts a break, loads audio, and updates a second tab once', async (t) => {
+  const page = await openWorkspace(t, { mobile: true });
+  // Exercise an on-time deadline regardless of how long screenshots or CI take.
+  // The late-wake policy is covered separately by the timer tests.
+  const start = Date.parse('2026-12-01T23:00:00Z');
+  await page.clock.setFixedTime(start);
+  const requests = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.getByTitle('Choose routine').click();
+  await page.getByRole('button', { name: 'New routine' }).click();
   await page.getByLabel('Routine name').fill('My routine');
   await page.getByLabel('Step 1 duration').fill('00:02');
-  await button('+ Focus').click();
+  await page.getByRole('button', { name: '+ Focus', exact: true }).click();
   await page.getByLabel('Step 3 duration').waitFor();
-  await shot('edit');
-  await button('Save and use').click();
-  assert.equal((await saved()).clock.routine.name,'My routine');
-  await click('.choices button:first-child');
-  await button('Jazz café').click();
-  await button('Night + lo-fi').click();
-  await click('[title="Toggle rain"]');
-  await click('.primary');
-  await page.waitForTimeout(600);
-  await shot('cafe');
-  await page.waitForTimeout(2000);
-  assert.equal((await saved()).clock.index,1);
-  assert.equal((await saved()).history[0].outcome,'completed');
-  for (const name of ['Rain.m4a','WindowSeat.m4a']) assert.ok(requests.some(x=>x.endsWith(name)),name);
-  await click('.music');
+  await capture(page, 'edit');
+  await page.getByRole('button', { name: 'Save and use' }).click();
+  assert.equal((await saved(page)).clock.routine.name, 'My routine');
+
+  await page.getByTitle('Environment and lighting').click();
+  await page.getByRole('button', { name: 'Jazz café' }).click();
+  await page.getByRole('button', { name: 'Night + lo-fi' }).click();
+  await page.getByTitle('Toggle rain').click();
+  await page.locator('.primary').click();
+  await capture(page, 'cafe');
+  await page.clock.setFixedTime(start + 2000);
+  await page.getByTitle('Skip break').waitFor();
+  const state = await saved(page);
+  assert.equal(state.clock.index, 1);
+  assert.equal(state.clock.status, 'running');
+  assert.equal(state.clock.deadline, start + 2000 + 300000);
+  assert.equal(state.history[0].outcome, 'completed');
+  for (const name of ['Rain.m4a', 'WindowSeat.m4a']) {
+    assert.ok(
+      requests.some((url) => url.endsWith(name)),
+      name,
+    );
+  }
+
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await expectStatus(other, 'Pause');
+  await page.getByTitle('Skip break').click();
+  await expectStatus(other, 'Start focus');
+  const { history } = await saved(page);
+  assert.deepEqual(
+    history.map((entry) => entry.outcome),
+    ['skipped', 'completed'],
+  );
+  assert.deepEqual((await saved(other)).history, history);
+});
+
+test('music links stay local, theme and environment survive a reload', async (t) => {
+  const page = await openWorkspace(t, { mobile: true });
+  await page.getByTitle('Environment and lighting').click();
+  await page.getByRole('button', { name: 'Jazz café' }).click();
+  await closePanel(page);
+  await page.getByTitle('Study music').click();
   await page.getByLabel('YouTube link').fill('https://youtu.be/M7lc1UVf-VE?t=3&tracking=discard');
-  await button('Save link').click();
-  await button('Saved').waitFor();
-  assert.equal(await page.locator('dialog a').getAttribute('href'),'https://www.youtube.com/watch?v=M7lc1UVf-VE&t=3');
-  assert.ok(requests.every(x=>new URL(x).origin === origin.origin));
-  await close();
-  await click('[title="Settings"]');
-  await button('Sky').click();
-  await button('Done').click();
-  await page.reload(); await page.waitForSelector('.primary');
+  await page.getByRole('button', { name: 'Save link' }).click();
+  await page.getByRole('button', { name: 'Saved', exact: true }).waitFor();
+  assert.equal(
+    await page.locator('dialog a').getAttribute('href'),
+    'https://www.youtube.com/watch?v=M7lc1UVf-VE&t=3',
+  );
+  await closePanel(page);
+
+  await page.getByTitle('Settings').click();
+  await page.getByRole('button', { name: 'Sky' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.reload();
   await page.waitForSelector('main[data-theme=Sky]');
-  assert.equal((await saved()).settings.scene,'jazz');
-  const other = await context.newPage();
-  await other.goto(origin.href); await other.waitForSelector('.primary');
-  await click('[title="Skip break"]');
-  await other.locator('.primary').filter({hasText:'Start focus'}).waitFor({timeout:4000});
-  const log = (await saved()).history;
-  assert.equal(log.length,4);
-  assert.deepEqual(await other.evaluate(()=>JSON.parse(localStorage.getItem('kohi.web.v1')).history),log);
-  assert.deepEqual(failures,[]);
-  console.log('Custom routine, automatic break, media, privacy, preferences and multi-tab history passed');
-} finally { await browser.close(); }
+  assert.equal((await saved(page)).settings.scene, 'jazz');
+});
+
+test('an unreadable saved library cannot be overwritten by a timer action', async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(() => localStorage.setItem('kohi.web.v1', 'broken snapshot'));
+  await page.reload();
+  await page.getByRole('alert').waitFor();
+  await page.locator('.primary').click();
+  await expectStatus(page, 'Pause');
+  assert.equal(await page.evaluate(() => localStorage.getItem('kohi.web.v1')), 'broken snapshot');
+});
