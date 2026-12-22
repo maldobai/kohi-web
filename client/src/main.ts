@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { App, CATALOG } from './app/app';
-import { validRoutine, type Catalog } from './app/timer';
+import { validRoutine } from './app/domain/library';
+import type { Catalog } from './app/domain/models';
 
 async function launch() {
   const response = await fetch('api/catalog.json');

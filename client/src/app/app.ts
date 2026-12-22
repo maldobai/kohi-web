@@ -1,12 +1,16 @@
 import { Component, ElementRef, HostListener, InjectionToken, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { clockText, duration, hourLight, parseDuration, project, remaining, short,
-  transition, validRoutine, type Catalog, type Command, type Routine, type Step } from './timer';
-import { decode, defaults, modes, storageKey, themes, youtubeUrl, type Library, type Settings } from './library';
+import { formatCountdown as clockText, totalSeconds as duration, parseDuration, formatDuration as short } from './domain/time';
+import { hourLight } from './domain/environment';
+import { project, remaining, transition } from './domain/timer';
+import type { Catalog, Command, Routine, Step } from './domain/models';
+import { decode, defaults, modes, themes, validRoutine, type Library, type Settings } from './domain/library';
+import { youtubeUrl } from './domain/youtube';
 import { icons } from './icons';
 import { Sound } from './sound';
 
+const storageKey = 'kohi.web.v1';
 export const CATALOG = new InjectionToken<Catalog>('catalog');
 const headings = {
   environment:'Environment', music:'Study music', task:'Focus task', duration:'Step duration',

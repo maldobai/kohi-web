@@ -1,5 +1,5 @@
-import type { Catalog, Clock } from './timer';
-import type { Settings } from './library';
+import type { Catalog, Clock } from './domain/models';
+import type { Settings } from './domain/library';
 
 export class Sound {
   private score = new Audio();
