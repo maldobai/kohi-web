@@ -114,8 +114,11 @@ test('a short custom routine starts a break, loads audio, and updates a second t
   }
 
   const other = await page.context().newPage();
-  await other.goto(page.url());
-  await expectStatus(other, 'Pause');
+  const response = await other.goto(page.url());
+  assert.equal(response.status(), 200);
+  await other.locator('.primary').waitFor({ timeout: 30_000 });
+  assert.equal((await saved(other)).clock.deadline, state.clock.deadline);
+  assert.equal(await other.locator('.primary').innerText(), 'Pause');
   await page.getByTitle('Skip break').click();
   await expectStatus(other, 'Start focus');
   const { history } = await saved(page);
