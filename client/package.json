@@ -10,7 +10,9 @@
     "start": "ng serve",
     "build": "ng build",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node --test --test-timeout=60000 tests/browser.mjs",
+    "format": "prettier --write src tests",
+    "format:check": "prettier --check src tests"
   },
   "dependencies": {
     "@angular/common": "22.3.4",
@@ -29,6 +31,7 @@
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.4",
     "playwright": "1.66.1",
+    "prettier": "3.9.7",
     "typescript": "~6.0.0"
   }
 }

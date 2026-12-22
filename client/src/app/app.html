@@ -1,304 +1,68 @@
-<main [attr.data-theme]="config().theme" [class.compact]="compact" [attr.data-light]="light()">
-  <div class="backdrop" aria-hidden="true">
-    <img [src]="sceneUrl(scene().id)" alt="" fetchpriority="high">
-    @if (config().rain) {
-      <div class="rain" [attr.data-scene]="scene().id">
-        @for (drop of raindrops; track $index) {
-          <i [style.left.%]="drop.x" [style.animation-delay.s]="drop.delay"
-            [style.animation-duration.s]="drop.speed" [style.opacity]="drop.opacity"></i>
-        }
-      </div>
-    }
-  </div>
+<main
+  [attr.data-theme]="session.config().theme"
+  [class.compact]="compact"
+  [attr.data-light]="session.light()"
+>
+  <kohi-backdrop />
   <header>
     <div class="brand">
-      <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-        <path d="M5 15h23v5a11 11 0 0 1-11 11h-1A11 11 0 0 1 5 20Z" fill="currentColor" stroke="none"/>
-        <path d="M27 17h4a4 4 0 0 1 0 8h-6M4 34h26M13 10c-3-3 4-4 1-8M20 10c-2-2 3-4 1-6"/>
-      </svg>Kōhī
+      <svg
+        viewBox="0 0 40 40"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      >
+        <path
+          d="M5 15h23v5a11 11 0 0 1-11 11h-1A11 11 0 0 1 5 20Z"
+          fill="currentColor"
+          stroke="none"
+        />
+        <path d="M27 17h4a4 4 0 0 1 0 8h-6M4 34h26M13 10c-3-3 4-4 1-8M20 10c-2-2 3-4 1-6" />
+      </svg>
+      Kōhī
     </div>
     <nav class="glass" aria-label="Workspace">
-      <button class="selected" (click)="compact=false" aria-current="page"><svg [lucideIcon]="icons.timer"></svg>Focus</button>
-      <button (click)="open('routines')"><svg [lucideIcon]="icons.layers"></svg>Routines</button>
-      <button (click)="open('history')"><svg [lucideIcon]="icons.chart"></svg>History</button>
+      <button class="selected" (click)="compact = false" aria-current="page">
+        <svg [lucideIcon]="icons.timer"></svg>
+        Focus
+      </button>
+      <button (click)="dialogs.open('routines')">
+        <svg [lucideIcon]="icons.layers"></svg>
+        Routines
+      </button>
+      <button (click)="dialogs.open('history')">
+        <svg [lucideIcon]="icons.chart"></svg>
+        History
+      </button>
     </nav>
     <div class="tools glass">
-      <button class="round" [title]="compact ? 'Show workspace' : 'Hide distractions'" (click)="compact=!compact">
+      <button
+        class="round"
+        [title]="compact ? 'Show workspace' : 'Hide distractions'"
+        (click)="compact = !compact"
+      >
         <svg [lucideIcon]="compact ? icons.restore : icons.compact"></svg>
       </button>
       @if (canExpand) {
-        <button class="round fullscreen" [title]="full ? 'Exit full screen' : 'Full screen'" (click)="fullscreen()">
+        <button
+          class="round fullscreen"
+          [title]="full ? 'Exit full screen' : 'Full screen'"
+          (click)="fullscreen()"
+        >
           <svg [lucideIcon]="full ? icons.shrink : icons.expand"></svg>
         </button>
       }
-      <button class="round" title="Settings" (click)="open('settings')"><svg [lucideIcon]="icons.settings"></svg></button>
+      <button class="round" title="Settings" (click)="dialogs.open('settings')">
+        <svg [lucideIcon]="icons.settings"></svg>
+      </button>
     </div>
   </header>
-
-  <section class="center" aria-label="Focus timer">
-    @if (storageIssue) { <div class="notice" role="alert">Storage unavailable. Changes are temporary.</div> }
-    @if (sound.blocked || (mutedTab && (config().rain || music()))) {
-      <button class="notice" (click)="enableAudio()">Enable audio in this tab</button>
-    }
-    <div class="phase" aria-live="polite">
-      <span>{{label()}}</span>
-      @if (!finished() && step().kind === 'focus' && count() > 1) {
-        <i></i>{{position()}} of {{count()}}
-      }
-    </div>
-    <button class="digits" [class.long]="left() >= 3600" [disabled]="finished()"
-      title="Change step duration" (click)="open('duration')">
-      <time role="timer">{{format(left())}}</time>
-    </button>
-    <button class="task" (click)="open('task')" title="Edit task">
-      <svg [lucideIcon]="icons.edit" size="15"></svg><span>{{clock().task || 'Add a task'}}</span>
-    </button>
-    <div class="controls">
-      <button class="round glass" title="Restart step" (click)="send('restart')">
-        <svg [lucideIcon]="icons.restart" size="24"></svg>
-      </button>
-      <button class="primary" (click)="send('toggle')" aria-keyshortcuts="Space">
-        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-          @if (running()) { <rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/> }
-          @else { <path d="M4 3.8q0-2.2 2-1.2L17 9q1.6 1 0 2L6 17.4q-2 1-2-1.2Z"/> }
-        </svg>{{action()}}
-      </button>
-      <button class="round glass" [title]="'Skip ' + step().kind" [disabled]="finished()" (click)="send('skip')">
-        <svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
-          <path d="M3 4.5q0-1.8 1.6-1L15 10.2q1.3.8 0 1.6L4.6 18.5q-1.6.8-1.6-1Z"/><rect x="16" y="3.5" width="3.5" height="15" rx="1"/>
-        </svg>
-      </button>
-    </div>
-  </section>
+  <kohi-focus-timer />
   <footer>
-    <div class="ambient">
-      <div class="glass choices">
-        <button (click)="open('environment')" title="Environment and lighting"><svg [lucideIcon]="icons.photo"></svg>
-          <span>{{scene().name}}</span><svg [lucideIcon]="icons.down" size="14"></svg>
-        </button>
-        <button [attr.aria-pressed]="config().rain" title="Toggle rain" (click)="settings({rain:!config().rain})">
-          <svg [lucideIcon]="icons.rain"></svg><span>Rain</span>
-        </button>
-      </div>
-      <button class="glass music" title="Study music" (click)="open('music')">
-        <svg [lucideIcon]="music() ? icons.playing : icons.music"></svg>
-        <span>{{music()?.genre || 'Music'}}</span><svg [lucideIcon]="icons.down" size="14"></svg>
-      </button>
-      <button class="glass goal" title="Today’s focus history" (click)="open('history')">
-        <span class="ring" [style.--goal]="today().goal + '%'"></span>
-        <span class="today">Today</span>{{short(today().seconds - today().seconds % 60)}}<span class="target">/ {{short(config().goal*60)}}</span>
-      </button>
-    </div>
-    <div class="shelf glass">
-      <button class="routine" (click)="open('routines')" title="Choose routine">
-        <span class="round"><svg [lucideIcon]="icons.layers" size="21"></svg></span>
-        <span class="stack"><strong>{{routine().name}} <svg [lucideIcon]="icons.down" size="14"></svg></strong>
-          <small>{{steps().length}} {{steps().length === 1 ? 'step' : 'steps'}} · {{short(duration(steps()))}}</small></span>
-      </button>
-      <button class="timeline" (click)="open('schedule')" title="Show schedule">
-        <span class="forecast">
-          @if (!finished() && next(); as upcoming) {
-            <span><em>Next</em>{{upcoming.name}} · {{short(upcoming.seconds)}}</span>
-          } @else { <span>{{finished() ? 'Routine complete' : 'Last step'}}</span> }
-          @if (!finished()) { <small>{{routine().repeat ? 'Cycle ends' : 'Ends'}} ≈ {{time(times().end)}}</small> }
-        </span>
-        <span class="track" [class.dense]="steps().length>20">
-          @for (s of steps(); track $index; let index=$index) {
-            <i [style.flex-grow]="s.seconds" [class.break]="s.kind==='break'" [class.past]="index<clock().index || finished()"
-             [class.skipped]="clock().outcomes[index] === 'skipped'" [class.current]="index===clock().index && !finished()"
-             [title]="s.name+' · '+short(s.seconds)">
-              @if (index===clock().index && !finished()) { <b [style.width.%]="progress()*100"></b> }
-            </i>
-          }
-        </span>
-      </button>
-      <button class="round plan" title="Session plan" (click)="open('schedule')"><svg [lucideIcon]="icons.list" size="21"></svg></button>
-    </div>
+    <kohi-ambience-bar />
+    <kohi-schedule-bar />
   </footer>
-
-  <dialog #popup aria-labelledby="modal-title" (cancel)="panel=null" (click)="$event.target === popup && close()">
-    @if (panel) {
-      <section class="sheet">
-        <div class="row">
-          <h2 id="modal-title">{{panel==='edit' && !draft.id ? 'New routine' : panelNames[panel]}}</h2>
-          <button class="round close" aria-label="Close" (click)="close()"><svg [lucideIcon]="icons.close"></svg></button>
-        </div>
-        @switch (panel) {
-          @case ('task') {
-            <input data-focus placeholder="What are you working on?" maxlength="180" aria-label="Task" [(ngModel)]="input" (keydown.enter)="changeText()">
-            <button class="solid" (click)="changeText()">Save task</button>
-          }
-          @case ('duration') {
-            <p>Change {{step().name}} for this run. Enter minutes, mm:ss or hh:mm:ss.</p>
-            <input data-focus aria-label="Duration" maxlength="10" [(ngModel)]="input" (keydown.enter)="changeText()">
-            <div class="segmented">
-              @for (m of [5,15,25,45,60]; track m) {
-                <button (click)="input = format(m*60)">{{m}}m</button>
-              }
-            </div>
-            <button class="solid" (click)="changeText()">Set duration</button>
-          }
-          @case ('schedule') {
-            <p>{{routine().name}} · {{short(duration(steps()))}}</p>
-            <div class="list">
-              @for (s of steps(); track $index; let i=$index) {
-                @let current = i === clock().index && !finished();
-                <button class="item" [class.active-step]="current" (click)="chooseStep(i,current)">
-                  <svg [lucideIcon]="s.kind==='focus' ? icons.timer : icons.cup"></svg>
-                  <strong>{{s.name}}</strong>
-                  <small>{{current ? 'Current' : times().starts[i] ? time(times().starts[i]) : clock().outcomes[i] || 'Past'}}</small>
-                  <span>{{short(s.seconds)}}</span>
-                </button>
-              }
-            </div>
-            <div class="row">
-              <button class="soft" (click)="edit(routine())">Edit routine</button>
-              <button class="soft" (click)="send('reset');close()">Reset routine</button>
-            </div>
-          }
-          @case ('routines') {
-            <div class="list">
-              @for (r of routines(); track r.id; let i=$index) {
-                <div class="item" [class.active-step]="r.id===routine().id">
-                  <button class="stack grow" (click)="select(r)">
-                    <strong>{{r.name}}</strong>
-                    <small>{{r.steps.length}} {{r.steps.length === 1 ? 'step' : 'steps'}} · {{short(duration(r.steps))}}</small>
-                    <span class="track" [class.dense]="r.steps.length>20">
-                      @for (s of r.steps; track $index) { <i class="past" [class.break]="s.kind==='break'" [style.flex-grow]="s.seconds"></i> }
-                    </span>
-                  </button>
-                  @if (r.id===routine().id) { <svg [lucideIcon]="icons.check"></svg> }
-                  <button class="round" [title]="(i < catalog.routines.length ? 'Customize ' : 'Edit ')+r.name" (click)="edit(r)">
-                    <svg [lucideIcon]="icons.edit"></svg>
-                  </button>
-                  @if (i>=catalog.routines.length) {
-                    <button class="round" [title]="'Delete '+r.name" (click)="removeRoutine(r.id)"><svg [lucideIcon]="icons.trash"></svg></button>
-                  }
-                </div>
-              }
-            </div>
-            <button class="solid" (click)="edit()"><svg [lucideIcon]="icons.plus"></svg>New routine</button>
-          }
-          @case ('edit') {
-            <input data-focus placeholder="Routine name" aria-label="Routine name" [(ngModel)]="draft.name" maxlength="72">
-            <small>Enter minutes, mm:ss or hh:mm:ss for each step.</small>
-            <div class="list">
-              @for (s of draft.steps; track s; let i = $index) {
-                <div class="edit-row">
-                  <svg [lucideIcon]="s.kind==='focus'? icons.timer : icons.cup" [attr.aria-label]="s.kind"></svg>
-                  <input [attr.aria-label]="'Step '+(i+1)+' name'" [(ngModel)]="s.name" maxlength="72">
-                  <input [attr.aria-label]="'Step '+(i+1)+' duration'" [(ngModel)]="draftTimes[i]" maxlength="10">
-                  <button class="round" title="Move earlier" (click)="move(i,-1)" [disabled]="!i"><svg [lucideIcon]="icons.earlier"></svg></button>
-                  <button class="round" title="Move later" (click)="move(i,1)" [disabled]="$last"><svg [lucideIcon]="icons.later"></svg></button>
-                  <button class="round" title="Remove step" [disabled]="draft.steps.length===1"
-                    (click)="draft.steps.splice(i,1);draftTimes.splice(i,1)"><svg [lucideIcon]="icons.minus"></svg></button>
-                </div>
-              }
-            </div>
-            <div class="row">
-              <button class="soft" [disabled]="draft.steps.length>=64" (click)="add('focus')">+ Focus</button>
-              <button class="soft" [disabled]="draft.steps.length>=64" (click)="add('break')">+ Break</button>
-            </div>
-            <label>Start breaks automatically<input type="checkbox" [(ngModel)]="draft.autoBreak"></label>
-            <label>Start focus automatically<input type="checkbox" [(ngModel)]="draft.autoFocus"></label>
-            <label>Repeat routine<input type="checkbox" [(ngModel)]="draft.repeat"></label>
-            <button class="solid" (click)="saveRoutine()">Save and use</button>
-          }
-          @case ('switch') {
-            <p>Switch to {{pending.name}}? Your elapsed time will be logged as stopped.</p>
-            <div class="row"><button class="soft" (click)="close()">Keep current</button>
-              <button class="solid" (click)="confirmRoutine()">Switch routine</button></div>
-          }
-          @case ('environment') {
-            <div class="scenes">
-              @for (s of catalog.scenes; track s.id) {
-                <button (click)="settings({scene:s.id})" [attr.aria-pressed]="s.id===scene().id">
-                  <img [src]="sceneUrl(s.id)" alt="">{{s.name}}
-                </button>
-              }
-            </div>
-            <div class="row"><strong>Lighting</strong><small>{{config().lighting === 'auto' ? 'Local time · ' + light() : 'Fixed'}}</small></div>
-            <div class="segmented">
-              @for (l of modes; track l) {
-                <button [class.selected]="config().lighting===l" [attr.aria-pressed]="config().lighting===l" (click)="settings({lighting:l})">{{l.charAt(0).toUpperCase() + l.slice(1)}}</button>
-              }
-            </div>
-            <label><svg [lucideIcon]="icons.rain"></svg>Rain
-              <input type="range" aria-label="Rain volume" [ngModel]="config().rainVolume" (ngModelChange)="settings({rainVolume:$event})"
-                min="0" max="1" step="0.01">
-              <input type="checkbox" [ngModel]="config().rain" (ngModelChange)="settings({rain:$event})">
-            </label>
-            <button class="solid" (click)="settings({lighting:'night',music:'lofi'});close()"><svg [lucideIcon]="icons.night"></svg>Night + lo-fi</button>
-          }
-          @case ('music') {
-            <div class="list">
-              @for (t of catalog.tracks; track t.id) {
-                <button class="item" (click)="settings({music:t.id})" [class.active-step]="t.id===config().music">
-                  <svg [lucideIcon]="icons.disc" size="26"></svg><span class="stack grow">
-                    <strong>{{t.name}}</strong><small>{{t.genre}}</small></span>
-                  @if(t.id===config().music){<svg [lucideIcon]="icons.check"></svg>}
-                </button>
-              }
-              <button class="item" (click)="settings({music:''})" [class.active-step]="!config().music">
-                <strong>Music off</strong>@if(!config().music){<svg [lucideIcon]="icons.check"></svg>}
-              </button>
-            </div>
-            <label>Volume <input type="range" aria-label="Music volume" min="0" max="1" step="0.01" [ngModel]="config().volume"
-              (ngModelChange)="settings({volume:$event})"></label>
-            <small>Built-in music plays during focus and pauses for breaks. Rain plays independently.</small>
-            <hr>
-            <strong>YouTube video or playlist</strong>
-            <input type="url" aria-label="YouTube link" placeholder="Paste a YouTube link" [(ngModel)]="videoInput">
-            @if (youtubeUrl(videoInput); as link) {
-              <div class="row">
-                <button class="soft" (click)="settings({youtube:link})">{{config().youtube===link ? 'Saved' : 'Save link'}}</button>
-                <a class="soft" [href]="link" target="_blank" rel="noopener noreferrer">Open YouTube <svg [lucideIcon]="icons.link" size="16"></svg></a>
-              </div>
-            } @else if (videoInput) { <small>Enter a valid YouTube video or playlist link.</small> }
-            @if(config().youtube) { <button class="link" (click)="videoInput='';settings({youtube:''})">Forget saved link</button> }
-            <small>YouTube opens only when you choose it. Playback in that tab is independent of the timer.</small>
-          }
-          @case ('settings') {
-            <strong>Theme</strong>
-            <div class="themes">
-              @for (t of themes; track t) {
-                <button [attr.data-theme]="t" (click)="settings({theme:t})" [attr.aria-pressed]="t===config().theme">
-                  <span>@if(t===config().theme){<svg [lucideIcon]="icons.check" size="16"></svg>}</span>{{t}}
-                </button>
-              }
-            </div>
-            <button class="item" (click)="open('environment')"><svg [lucideIcon]="icons.photo"></svg><strong>Environment</strong>{{scene().name}}<svg [lucideIcon]="icons.next"></svg></button>
-            <button class="item" (click)="open('music')"><svg [lucideIcon]="icons.headphones"></svg><strong>Study music</strong>{{music()?.genre || 'Off'}}<svg [lucideIcon]="icons.next"></svg></button>
-            <label>Chime at the end of each step<input type="checkbox" [ngModel]="config().chime" (ngModelChange)="settings({chime:$event})"></label>
-            <label>Daily goal in minutes<input class="number" type="number" min="1" max="1440" [(ngModel)]="minutes" (keydown.enter)="saveGoal()"></label>
-            <button class="solid" (click)="saveGoal()">Done</button>
-            <small>Tasks, preferences and history stay in this browser. No account or analytics.</small>
-            <a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/maldobai/kohi-web">View source on GitHub <svg [lucideIcon]="icons.link" size="14"></svg></a>
-          }
-          @case ('history') {
-            <div class="row"><strong>{{short(today().seconds)}} focused today</strong><small>{{today().completed}} completed</small></div>
-            <div class="chart">
-              @for (d of week(); track $index) {
-                <div><small>{{short(d.seconds)}}</small><span><i [style.height.%]="d.percent"></i></span>{{d.name}}</div>
-              }
-            </div>
-            <div class="row"><strong>Session log</strong>
-              @if (history().length) { <button class="soft" (click)="exportHistory()"><svg [lucideIcon]="icons.download" size="16"></svg>Export</button> }
-            </div>
-            @if (!history().length) { <p>Your completed, skipped and stopped steps will appear here.</p> }
-            <div class="list">
-              @for (entry of history().slice(0,historyLimit); track $index) {
-                <div class="item"><svg [lucideIcon]="entry.kind==='focus'? icons.timer : icons.cup"></svg>
-                  <span class="stack grow"><strong>{{entry.task || entry.name}}</strong>
-                  <small>{{entry.name}} · {{entry.outcome}} · {{time(entry.ended)}}</small></span>
-                  <span>{{short(entry.active)}}</span></div>
-              }
-              @if (history().length>historyLimit) { <button class="soft" (click)="historyLimit=historyLimit+50">Show more</button> }
-            </div>
-          }
-        }
-        @if (errors) { <p role="alert">{{errors}}</p> }
-      </section>
-    }
-  </dialog>
+  <kohi-dialog-host />
 </main>

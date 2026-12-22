@@ -1,0 +1,34 @@
+<div class="shelf glass">
+  <button class="routine" (click)="dialogs.open('routines')" title="Choose routine">
+    <span class="round"><svg [lucideIcon]="icons.layers" size="21"></svg></span>
+    <span class="stack">
+      <strong>
+        {{ session.routine().name }}
+        <svg [lucideIcon]="icons.down" size="14"></svg>
+      </strong>
+      <small>
+        {{ session.steps().length }} {{ session.steps().length === 1 ? 'step' : 'steps' }} ·
+        {{ formatDuration(totalSeconds(session.steps())) }}
+      </small>
+    </span>
+  </button>
+  <button class="timeline" (click)="dialogs.open('schedule')" title="Show schedule">
+    <span class="forecast">
+      @if (!session.finished() && next(); as upcoming) {
+        <span>
+          <em>Next</em>
+          <span>{{ upcoming.name }} · {{ formatDuration(upcoming.seconds) }}</span>
+        </span>
+      } @else {
+        <span>{{ session.finished() ? 'Routine complete' : 'Last step' }}</span>
+      }
+      @if (!session.finished()) {
+        <small>{{ session.routine().repeat ? 'Cycle ends' : 'Ends' }} ≈ {{ endTime() }}</small>
+      }
+    </span>
+    <kohi-step-track [steps]="session.steps()" [clock]="session.clock()" [progress]="progress()" />
+  </button>
+  <button class="round plan" title="Session plan" (click)="dialogs.open('schedule')">
+    <svg [lucideIcon]="icons.list" size="21"></svg>
+  </button>
+</div>

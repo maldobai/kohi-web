@@ -1,0 +1,9 @@
+<input
+  data-focus
+  placeholder="What are you working on?"
+  maxlength="180"
+  aria-label="Task"
+  [(ngModel)]="task"
+  (keydown.enter)="save()"
+/>
+<button class="solid" (click)="save()">Save task</button>

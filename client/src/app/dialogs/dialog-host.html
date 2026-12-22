@@ -1,0 +1,55 @@
+<dialog
+  #popup
+  aria-labelledby="modal-title"
+  (cancel)="dialogs.close()"
+  (click)="$event.target === popup && dialogs.close()"
+>
+  @if (dialogs.active(); as panel) {
+    <section class="sheet">
+      <div class="row">
+        <h2 id="modal-title">{{ panel.title }}</h2>
+        <button class="round close" aria-label="Close" (click)="dialogs.close()">
+          <svg [lucideIcon]="icons.close"></svg>
+        </button>
+      </div>
+      @switch (panel.kind) {
+        @case ('task') {
+          <kohi-task-editor class="panel-body" />
+        }
+        @case ('duration') {
+          <kohi-duration-editor class="panel-body" />
+        }
+        @case ('schedule') {
+          <kohi-schedule-details class="panel-body" />
+        }
+        @case ('routines') {
+          <kohi-routine-list class="panel-body" />
+        }
+        @case ('edit') {
+          <kohi-routine-editor class="panel-body" [source]="panel.routine" />
+        }
+        @case ('environment') {
+          <kohi-scene-picker class="panel-body" />
+        }
+        @case ('music') {
+          <kohi-music-picker class="panel-body" />
+        }
+        @case ('settings') {
+          <kohi-settings-panel class="panel-body" />
+        }
+        @case ('history') {
+          <kohi-history-panel class="panel-body" />
+        }
+        @case ('switch') {
+          <p>Switch to {{ panel.routine.name }}? Your elapsed time will be logged as stopped.</p>
+          <div class="row">
+            <button class="soft" (click)="dialogs.close()">Keep current</button>
+            <button class="solid" (click)="dialogs.confirmSwitch(panel.routine)">
+              Switch routine
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+</dialog>

@@ -14,7 +14,10 @@
       "ES2023",
       "DOM",
       "DOM.Iterable"
-    ]
+    ],
+    "rewriteRelativeImportExtensions": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,

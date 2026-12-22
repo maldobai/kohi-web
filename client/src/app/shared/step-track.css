@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+}
+
+.track {
+  gap: 5px;
+  height: 9px;
+}
+
+.track i {
+  display: block;
+  position: relative;
+  flex: 1 1 6px;
+  border-radius: 6px;
+  min-width: 0;
+  height: 6px;
+  background: rgb(255 255 255 / 0.28);
+}
+
+.track.dense {
+  gap: 1px;
+}
+
+.track .past {
+  background: var(--line);
+}
+
+.track .break {
+  background: var(--break);
+  opacity: 0.8;
+}
+
+.track .skipped {
+  opacity: 0.42;
+}
+
+.track .current {
+  height: 8px;
+  background: #ffffff94;
+}
+
+.track b {
+  display: block;
+  border-radius: 6px;
+  height: 100%;
+  background: var(--line);
+  position: relative;
+}
+
+.track b:after {
+  content: '';
+  background: #fff;
+  position: absolute;
+  right: -6px;
+  top: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0003;
+}
+
+:host(.preview) {
+  margin-top: 6px;
+  width: min(100%, 230px);
+}
+
+:host(.preview) .track i {
+  height: 4px;
+}

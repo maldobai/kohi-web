@@ -1,0 +1,35 @@
+[data-theme='Pearl'] {
+  --accent: #fff8ee;
+  --ink: #2b211e;
+  --line: #ffe1bf;
+}
+
+[data-theme='Sky'] {
+  --accent: #b9dfff;
+  --ink: #0c2132;
+  --line: #a9d5ff;
+}
+
+[data-theme='Blush'] {
+  --accent: #ffd4dc;
+  --ink: #3c1d2b;
+  --line: #ffbbce;
+}
+
+[data-theme='Graphite'] {
+  --accent: #292931;
+  --ink: #fff;
+  --line: #d1d1e5;
+}
+
+[data-light='day'] {
+  --shade: 0.27;
+}
+
+[data-light='evening'] {
+  --shade: 0.18;
+}
+
+[data-light='night'] {
+  --shade: 0.05;
+}

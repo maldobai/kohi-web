@@ -1,0 +1,66 @@
+<input
+  data-focus
+  placeholder="Routine name"
+  aria-label="Routine name"
+  [(ngModel)]="draft.name"
+  maxlength="72"
+/>
+<small>Enter minutes, mm:ss or hh:mm:ss for each step.</small>
+<div class="list">
+  @for (step of draft.steps; track step; let i = $index) {
+    <div class="edit-row">
+      <svg
+        [lucideIcon]="step.kind === 'focus' ? icons.timer : icons.cup"
+        [attr.aria-label]="step.kind"
+      ></svg>
+      <input
+        [attr.aria-label]="'Step ' + (i + 1) + ' name'"
+        [(ngModel)]="step.name"
+        maxlength="72"
+      />
+      <input
+        [attr.aria-label]="'Step ' + (i + 1) + ' duration'"
+        [(ngModel)]="step.duration"
+        maxlength="10"
+      />
+      <button class="round" title="Move earlier" (click)="move(i, -1)" [disabled]="!i">
+        <svg [lucideIcon]="icons.earlier"></svg>
+      </button>
+      <button class="round" title="Move later" (click)="move(i, 1)" [disabled]="$last">
+        <svg [lucideIcon]="icons.later"></svg>
+      </button>
+      <button
+        class="round"
+        title="Remove step"
+        [disabled]="draft.steps.length === 1"
+        (click)="remove(i)"
+      >
+        <svg [lucideIcon]="icons.minus"></svg>
+      </button>
+    </div>
+  }
+</div>
+<div class="row">
+  <button class="soft" [disabled]="draft.steps.length >= maxSteps" (click)="add('focus')">
+    + Focus
+  </button>
+  <button class="soft" [disabled]="draft.steps.length >= maxSteps" (click)="add('break')">
+    + Break
+  </button>
+</div>
+<label>
+  Start breaks automatically
+  <input type="checkbox" [(ngModel)]="draft.autoBreak" />
+</label>
+<label>
+  Start focus automatically
+  <input type="checkbox" [(ngModel)]="draft.autoFocus" />
+</label>
+<label>
+  Repeat routine
+  <input type="checkbox" [(ngModel)]="draft.repeat" />
+</label>
+<button class="solid" (click)="saveRoutine()">Save and use</button>
+@if (error) {
+  <p role="alert">{{ error }}</p>
+}

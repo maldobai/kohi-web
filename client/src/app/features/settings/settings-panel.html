@@ -1,0 +1,62 @@
+<strong>Theme</strong>
+<div class="themes">
+  @for (theme of themes; track theme) {
+    <button
+      [attr.data-theme]="theme"
+      (click)="session.updateSettings({ theme: theme })"
+      [attr.aria-pressed]="theme === session.config().theme"
+    >
+      <span>
+        @if (theme === session.config().theme) {
+          <svg [lucideIcon]="icons.check" size="16"></svg>
+        }
+      </span>
+      {{ theme }}
+    </button>
+  }
+</div>
+<button class="item" (click)="dialogs.open('environment')">
+  <svg [lucideIcon]="icons.photo"></svg>
+  <strong>Environment</strong>
+  {{ session.scene().name }}
+  <svg [lucideIcon]="icons.next"></svg>
+</button>
+<button class="item" (click)="dialogs.open('music')">
+  <svg [lucideIcon]="icons.headphones"></svg>
+  <strong>Study music</strong>
+  {{ session.music()?.genre || 'Off' }}
+  <svg [lucideIcon]="icons.next"></svg>
+</button>
+<label>
+  Chime at the end of each step
+  <input
+    type="checkbox"
+    [ngModel]="session.config().chime"
+    (ngModelChange)="session.updateSettings({ chime: $event })"
+  />
+</label>
+<label>
+  Daily goal in minutes
+  <input
+    class="number"
+    type="number"
+    min="1"
+    max="1440"
+    [(ngModel)]="minutes"
+    (keydown.enter)="saveGoal()"
+  />
+</label>
+<button class="solid" (click)="saveGoal()">Done</button>
+<small>Tasks, preferences and history stay in this browser. No account or analytics.</small>
+<a
+  class="link"
+  target="_blank"
+  rel="noopener noreferrer"
+  href="https://github.com/maldobai/kohi-web"
+>
+  View source on GitHub
+  <svg [lucideIcon]="icons.link" size="14"></svg>
+</a>
+@if (error) {
+  <p role="alert">{{ error }}</p>
+}

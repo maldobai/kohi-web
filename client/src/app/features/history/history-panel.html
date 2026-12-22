@@ -1,0 +1,42 @@
+<div class="row">
+  <strong>{{ formatDuration(session.today().seconds) }} focused today</strong>
+  <small>{{ session.today().completed }} completed</small>
+</div>
+<div class="chart">
+  @for (day of week(); track $index) {
+    <div>
+      <small>{{ formatDuration(day.seconds) }}</small>
+      <span><i [style.height.%]="day.percent"></i></span>
+      {{ day.name }}
+    </div>
+  }
+</div>
+<div class="row">
+  <strong>Session log</strong>
+  @if (session.history().length) {
+    <button class="soft" (click)="exportHistory()">
+      <svg [lucideIcon]="icons.download" size="16"></svg>
+      Export
+    </button>
+  }
+</div>
+@if (!session.history().length) {
+  <p>Your completed, skipped and stopped steps will appear here.</p>
+}
+<div class="list">
+  @for (entry of session.history().slice(0, historyLimit); track $index) {
+    <div class="item">
+      <svg [lucideIcon]="entry.kind === 'focus' ? icons.timer : icons.cup"></svg>
+      <span class="stack grow">
+        <strong>{{ entry.task || entry.name }}</strong>
+        <small>
+          {{ entry.name }} · {{ entry.outcome }} · {{ formatLocalTime(entry.ended, session.now()) }}
+        </small>
+      </span>
+      <span>{{ formatDuration(entry.active) }}</span>
+    </div>
+  }
+  @if (session.history().length > historyLimit) {
+    <button class="soft" (click)="historyLimit = historyLimit + 50">Show more</button>
+  }
+</div>

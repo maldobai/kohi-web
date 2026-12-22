@@ -1,0 +1,86 @@
+.glass {
+  border: var(--border);
+  background: rgba(23, 20, 26, 0.57);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow:
+    0 5px 16px #0c061417,
+    inset 0 1px #ffffff08;
+  border-radius: 50px;
+}
+
+.soft,
+.solid,
+.segmented button {
+  border-radius: 40px;
+  padding: 0 19px;
+  height: 40px;
+  white-space: nowrap;
+}
+
+.selected,
+.solid,
+.primary {
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.round {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.stack {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+  text-align: left;
+}
+
+.stack strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.stack strong svg {
+  display: inline;
+  vertical-align: middle;
+}
+
+.soft {
+  background: #ffffff17;
+}
+
+.solid,
+.soft {
+  height: 42px;
+  font-size: 14px;
+}
+
+@media (hover: hover) {
+  button:not(.selected, .primary, .solid, .digits, .routine, .timeline, .stack):hover:not(
+      :disabled
+    ),
+  a.soft:hover {
+    background-color: #ffffff25;
+  }
+  .primary:hover,
+  .solid:hover {
+    filter: brightness(1.08);
+  }
+  .timeline:hover,
+  .routine:hover,
+  .digits:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}

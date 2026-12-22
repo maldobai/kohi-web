@@ -1,0 +1,15 @@
+<div class="backdrop" aria-hidden="true">
+  <img [src]="sceneUrl(session.scene().id, session.light())" alt="" fetchpriority="high" />
+  @if (session.config().rain) {
+    <div class="rain" [attr.data-scene]="session.scene().id">
+      @for (drop of raindrops; track $index) {
+        <i
+          [style.left.%]="drop.x"
+          [style.animation-delay.s]="drop.delay"
+          [style.animation-duration.s]="drop.speed"
+          [style.opacity]="drop.opacity"
+        ></i>
+      }
+    </div>
+  }
+</div>

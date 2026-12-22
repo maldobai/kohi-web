@@ -1,0 +1,18 @@
+@let state = clock();
+<span class="track" [class.dense]="steps().length > 20">
+  @for (step of steps(); track $index; let index = $index) {
+    @let current = state && state.index === index && state.status !== 'finished';
+    <i
+      [style.flex-grow]="step.seconds"
+      [class.break]="step.kind === 'break'"
+      [class.past]="!state || index < state.index || state.status === 'finished'"
+      [class.skipped]="state?.outcomes?.[index] === 'skipped'"
+      [class.current]="current"
+      [title]="step.name + ' · ' + formatDuration(step.seconds)"
+    >
+      @if (current) {
+        <b [style.width.%]="progress() * 100"></b>
+      }
+    </i>
+  }
+</span>

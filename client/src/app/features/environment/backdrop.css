@@ -1,0 +1,75 @@
+:host {
+  display: contents;
+}
+
+.backdrop,
+.backdrop img,
+.backdrop:after,
+.rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.backdrop {
+  overflow: hidden;
+  z-index: -1;
+  background: linear-gradient(#192039, #674642);
+}
+
+.backdrop img {
+  object-fit: cover;
+  object-position: 50% 52%;
+}
+
+.backdrop:after {
+  content: '';
+  background:
+    linear-gradient(#0a081945, transparent 23%, transparent 57%, #0b07184a 100%),
+    radial-gradient(ellipse at center, #0e07173d, transparent 60%), rgb(10 7 18 / var(--shade, 0.1));
+}
+
+.rain {
+  overflow: hidden;
+  background: #14355a33;
+}
+
+.rain i {
+  position: absolute;
+  top: -30px;
+  height: 19px;
+  width: 1px;
+  background: linear-gradient(transparent, #fff);
+  animation: rain linear infinite;
+}
+
+.rain[data-scene='jazz'] {
+  clip-path: inset(9% 22% 36% 14%);
+}
+
+.rain[data-scene='loft'] {
+  clip-path: inset(0 7% 14% 6%);
+}
+
+@keyframes rain {
+  to {
+    transform: translate(-7vh, calc(100vh + 60px)) rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain i {
+    top: 50%;
+  }
+  .rain i:nth-child(3n) {
+    top: 22%;
+  }
+  .rain i:nth-child(4n) {
+    top: 38%;
+  }
+  .rain i:nth-child(5n) {
+    top: 61%;
+  }
+}
