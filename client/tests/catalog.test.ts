@@ -14,9 +14,13 @@ test('generated catalog matches the Mac presets and every media file exists', ()
     catalog.routines.map((r) => totalSeconds(r.steps) / 60),
     [130, 120, 97, 12],
   );
-  const files = ['Rain.m4a', ...catalog.tracks.map((t) => t.file)];
+  const files = ['Rain.m4a', 'Fireplace.m4a', ...catalog.tracks.map((t) => t.file)];
+  assert.equal(new Set(catalog.tracks.map((track) => track.id)).size, 8);
+  assert.equal(new Set(catalog.scenes.map((scene) => scene.id)).size, 8);
   for (const scene of catalog.scenes) {
-    for (const period of catalog.periods) files.push(scene.id + '_' + period.light + '.webp');
+    for (const light of ['day', 'evening', 'night']) {
+      files.push(scene.id + '_' + light + '.webp', scene.id + '_pano_' + light + '.webp');
+    }
   }
   for (const file of files) {
     assert.ok(existsSync(new URL('../public/media/' + file, import.meta.url)), file);
